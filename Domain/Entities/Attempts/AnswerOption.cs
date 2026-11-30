@@ -5,6 +5,9 @@ namespace exam_system.Domain.Entities.Attempts
     {
 
         public string Text { get; set; } = default!;
-        
+
+        public DateTime CreatedAt { get; set; }
+        public DateTime UpdatedAt { get; set; }
+        public DateTime? DeletedAt { get; set; }
     }
 }

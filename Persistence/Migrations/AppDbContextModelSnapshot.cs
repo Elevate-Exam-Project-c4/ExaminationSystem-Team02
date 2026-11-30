@@ -159,25 +159,26 @@ namespace exam_system.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<bool>("IsCorrect")
-                        .HasColumnType("bit");
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<bool>("IsDeleted")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bit")
                         .HasDefaultValue(false);
 
-                    b.Property<Guid>("QuestionId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<string>("Text")
                         .IsRequired()
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
-                    b.HasKey("Id");
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
 
-                    b.HasIndex("QuestionId");
+                    b.HasKey("Id");
 
                     b.ToTable("AnswerOptions");
                 });
@@ -430,6 +431,48 @@ namespace exam_system.Persistence.Migrations
                     b.ToTable("Questions");
                 });
 
+            modelBuilder.Entity("exam_system.Domain.Entities.Questions.QuestionOption", b =>
+                {
+                    b.Property<Guid>("QuestionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AnswerOptionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsCorrect")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<int>("OrderIndex")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("QuestionId", "AnswerOptionId");
+
+                    b.HasIndex("QuestionId")
+                        .IsUnique()
+                        .HasFilter("[IsCorrect] = 1 AND [IsDeleted] = 0");
+
+                    b.HasIndex("AnswerOptionId", "IsDeleted");
+
+                    b.ToTable("QuestionOptions", t =>
+                        {
+                            t.HasCheckConstraint("CK_QuestionOption_OrderIndex", "[OrderIndex] >= 0");
+                        });
+                });
+
             modelBuilder.Entity("exam_system.Domain.Entities.Quizzes.Quiz", b =>
                 {
                     b.Property<Guid>("Id")
@@ -566,17 +609,6 @@ namespace exam_system.Persistence.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("exam_system.Domain.Entities.Attempts.AnswerOption", b =>
-                {
-                    b.HasOne("exam_system.Domain.Entities.Questions.Question", "Question")
-                        .WithMany()
-                        .HasForeignKey("QuestionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Question");
-                });
-
             modelBuilder.Entity("exam_system.Domain.Entities.Attempts.AttemptAnswer", b =>
                 {
                     b.HasOne("exam_system.Domain.Entities.Quizzes.QuizAttempt", null)
@@ -658,6 +690,25 @@ namespace exam_system.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Quiz");
+                });
+
+            modelBuilder.Entity("exam_system.Domain.Entities.Questions.QuestionOption", b =>
+                {
+                    b.HasOne("exam_system.Domain.Entities.Attempts.AnswerOption", "AnswerOption")
+                        .WithMany()
+                        .HasForeignKey("AnswerOptionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("exam_system.Domain.Entities.Questions.Question", "Question")
+                        .WithMany()
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("AnswerOption");
+
+                    b.Navigation("Question");
                 });
 
             modelBuilder.Entity("exam_system.Domain.Entities.Quizzes.Quiz", b =>

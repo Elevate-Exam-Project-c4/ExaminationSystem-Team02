@@ -1,7 +1,6 @@
 ﻿using exam_system.Domain.Entities.Attempts;
-using exam_system.Domain.Entities.Questions;
 
-namespace exam_system.Domain.Entities.Quizzes
+namespace exam_system.Domain.Entities.Questions
 {
     public class QuestionOption
     {
