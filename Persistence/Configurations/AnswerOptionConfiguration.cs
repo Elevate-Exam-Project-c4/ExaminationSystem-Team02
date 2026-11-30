@@ -14,16 +14,8 @@ internal class AnswerOptionConfiguration : IEntityTypeConfiguration<AnswerOption
                .IsRequired()
                .HasMaxLength(1000);
 
-        builder.Property(a => a.IsCorrect)
-               .IsRequired();
-
         builder.Property(a => a.IsDeleted)
                .HasDefaultValue(false);
-
-        builder.HasOne(a => a.Question)
-               .WithMany()
-               .HasForeignKey(a => a.QuestionId)
-               .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasQueryFilter(a => !a.IsDeleted);
     }
