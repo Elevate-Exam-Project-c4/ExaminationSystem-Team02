@@ -53,7 +53,7 @@ internal class AttemptAnswerConfiguration : IEntityTypeConfiguration<AttemptAnsw
             a.AttemptId,
             a.QuestionId
         })
-        .IsUnique();
+              .IsUnique();
 
         builder.HasQueryFilter(a => !a.IsDeleted);
 

@@ -14,8 +14,6 @@ namespace exam_system.Persistence.Configurations
                 aq.QuestionId
             });
 
-            // Properties
-
             builder.Property(aq => aq.Text)
                    .HasMaxLength(2000)
                    .IsRequired();
@@ -35,8 +33,6 @@ namespace exam_system.Persistence.Configurations
                    .HasColumnType("datetime2")
                    .IsRequired();
 
-            // Relationships
-
             builder.HasOne(aq => aq.Attempt)
                    .WithMany(a => a.AttemptQuestions)
                    .HasForeignKey(aq => aq.AttemptId)
@@ -47,16 +43,12 @@ namespace exam_system.Persistence.Configurations
                    .HasForeignKey(aq => aq.QuestionId)
                    .OnDelete(DeleteBehavior.Restrict);
 
-            // Indexes
-
             builder.HasIndex(aq => new
             {
                 aq.AttemptId,
                 aq.OrderIndex
             })
             .IsUnique();
-
-            // Check Constraints
 
             builder.ToTable("AttemptQuestions", table =>
             {

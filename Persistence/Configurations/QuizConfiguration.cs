@@ -30,10 +30,10 @@ internal class QuizConfiguration : IEntityTypeConfiguration<Quiz>
                .IsRequired();
 
         builder.Property(q => q.PassScore)
-       .HasPrecision(5, 2)
-       .HasDefaultValue(60.00m)
-       .HasSentinel(60.00m)
-       .IsRequired();
+               .HasPrecision(5, 2)
+               .HasDefaultValue(60.00m)
+               .HasSentinel(60.00m)
+               .IsRequired();
 
         builder.Property(q => q.MaxAttempts)
                .IsRequired(false);
