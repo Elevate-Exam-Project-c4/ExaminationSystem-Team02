@@ -1,5 +1,6 @@
-﻿using exam_system.Shared.RequestResponseResult;
-namespace exam_system.Shared.EndpointResponse;
+﻿using exam_system.Features.Shared.RequestResponseResult;
+
+namespace exam_system.Features.Shared.EndpointResponse;
 
 public static class ResultMapper
 {
@@ -56,8 +57,8 @@ public static class ResultMapper
 
 
     public static EndpointResponse<TDestination> Map<TSource, TDestination>(
-        RequestResponse<TSource> result,
-        Func<TSource, TDestination> mapData,
+        RequestResponse<TSource> result, //Request response(paginated(DTO))
+        Func<TSource, TDestination> mapData, //dto to vm
         string successMessage = "",
         int successStatusCode = 200)
     {

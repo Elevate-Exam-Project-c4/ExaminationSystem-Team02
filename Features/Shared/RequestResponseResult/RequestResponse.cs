@@ -1,4 +1,4 @@
-﻿namespace exam_system.Shared.RequestResponseResult;
+﻿namespace exam_system.Features.Shared.RequestResponseResult;
 
 public class RequestResponse : IRequestResponse<RequestResponse>
 {

@@ -1,4 +1,4 @@
-﻿namespace exam_system.Shared.EndpointResponse;
+﻿namespace exam_system.Features.Shared.EndpointResponse;
 
 public class EndpointResponse
 {

@@ -194,7 +194,7 @@ namespace exam_system.Persistence.Migrations
                     b.HasIndex("AttemptId", "QuestionId")
                         .IsUnique();
 
-                    b.ToTable("AttemptAnswers");
+                    b.ToTable("AttemptAnswers", (string)null);
                 });
 
             modelBuilder.Entity("exam_system.Domain.Entities.Attempts.AttemptResult", b =>
@@ -242,7 +242,7 @@ namespace exam_system.Persistence.Migrations
 
                     b.HasIndex("StudentAnswerOptionId");
 
-                    b.ToTable("AttemptResults");
+                    b.ToTable("AttemptResults", (string)null);
                 });
 
             modelBuilder.Entity("exam_system.Domain.Entities.Diplomas.Diploma", b =>
@@ -266,10 +266,6 @@ namespace exam_system.Persistence.Migrations
                         .HasColumnType("bit")
                         .HasDefaultValue(false);
 
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -280,7 +276,7 @@ namespace exam_system.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Diplomas");
+                    b.ToTable("Diplomas", (string)null);
                 });
 
             modelBuilder.Entity("exam_system.Domain.Entities.Diplomas.DiplomaEnrollment", b =>
@@ -319,7 +315,7 @@ namespace exam_system.Persistence.Migrations
                     b.HasIndex("StudentId", "DiplomaId")
                         .IsUnique();
 
-                    b.ToTable("DiplomaEnrollments");
+                    b.ToTable("DiplomaEnrollments", (string)null);
                 });
 
             modelBuilder.Entity("exam_system.Domain.Entities.Identity.ApplicationUser", b =>
@@ -467,7 +463,7 @@ namespace exam_system.Persistence.Migrations
 
                     b.HasIndex("IsDeleted");
 
-                    b.ToTable("Questions");
+                    b.ToTable("Questions", (string)null);
                 });
 
             modelBuilder.Entity("exam_system.Domain.Entities.Questions.QuestionOption", b =>
@@ -606,7 +602,7 @@ namespace exam_system.Persistence.Migrations
 
                     b.HasIndex("DiplomaId");
 
-                    b.ToTable("Quizzes");
+                    b.ToTable("Quizzes", (string)null);
                 });
 
             modelBuilder.Entity("exam_system.Domain.Entities.Quizzes.QuizAttempt", b =>
@@ -657,7 +653,7 @@ namespace exam_system.Persistence.Migrations
 
                     b.HasIndex("StudentId");
 
-                    b.ToTable("QuizAttempts");
+                    b.ToTable("QuizAttempts", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
