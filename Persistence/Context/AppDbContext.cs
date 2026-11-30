@@ -53,23 +53,17 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid
                 "Immutable snapshots cannot be modified or deleted.");
         }
     }
-    public override int SaveChanges(
-    bool acceptAllChangesOnSuccess)
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
         ValidateImmutableSnapshots();
 
-        return base.SaveChanges(
-            acceptAllChangesOnSuccess);
+        return base.SaveChanges(acceptAllChangesOnSuccess);
     }
 
-    public override Task<int> SaveChangesAsync(
-        bool acceptAllChangesOnSuccess,
-        CancellationToken cancellationToken = default)
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess,CancellationToken cancellationToken = default)
     {
         ValidateImmutableSnapshots();
 
-        return base.SaveChangesAsync(
-            acceptAllChangesOnSuccess,
-            cancellationToken);
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess,cancellationToken);
     }
 }
