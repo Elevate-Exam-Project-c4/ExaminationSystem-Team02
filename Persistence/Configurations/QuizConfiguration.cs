@@ -18,26 +18,77 @@ internal class QuizConfiguration : IEntityTypeConfiguration<Quiz>
         builder.Property(q => q.Instructions)
                .HasMaxLength(2000);
 
+        builder.Property(q => q.StartDate)
+               .HasColumnType("datetime2")
+               .IsRequired();
+
+        builder.Property(q => q.EndDate)
+               .HasColumnType("datetime2")
+               .IsRequired();
+
+        builder.Property(q => q.DurationMinutes)
+               .IsRequired();
+
+        builder.Property(q => q.PassScore)
+       .HasPrecision(5, 2)
+       .HasDefaultValue(60.00m)
+       .HasSentinel(60.00m)
+       .IsRequired();
+
+        builder.Property(q => q.MaxAttempts)
+               .IsRequired(false);
+
         builder.Property(q => q.Status)
                .HasConversion(
-                    s => s.ToString(),
-                    s => (QuizStatus)Enum.Parse(typeof(QuizStatus), s)
-               );
+                   status => status.ToString().ToLowerInvariant(),
+                   value => Enum.Parse<QuizStatus>(value, true))
+               .HasMaxLength(20)
+               .HasDefaultValue(QuizStatus.Draft)
+               .IsRequired();
+
+        builder.Property(q => q.PublishedAt)
+               .HasColumnType("datetime2")
+               .IsRequired(false);
 
         builder.Property(q => q.IsDeleted)
                .HasDefaultValue(false);
 
-        builder.Property(q => q.Duration)
-               .IsRequired();
-
-        builder.Property(q => q.PassScore)
-               .IsRequired();
-
         builder.HasOne(q => q.Diploma)
-               .WithMany(d => d.QuizzesQuizzes)
+               .WithMany(d => d.Quizzes)
                .HasForeignKey(q => q.DiplomaId)
-               .OnDelete(DeleteBehavior.Cascade);
+               .OnDelete(DeleteBehavior.Restrict);
 
+        builder.HasIndex(q => new
+        {
+            q.DiplomaId,
+            q.Status,
+            q.IsDeleted
+        });
+
+        builder.ToTable("Quizzes", table =>
+        {
+            table.HasCheckConstraint(
+                "CK_Quizzes_DateRange",
+                "[EndDate] > [StartDate]");
+
+            table.HasCheckConstraint(
+                "CK_Quizzes_DurationMinutes",
+                "[DurationMinutes] > 0");
+
+            table.HasCheckConstraint(
+                "CK_Quizzes_PassScore",
+                "[PassScore] >= 0 AND [PassScore] <= 100");
+
+            table.HasCheckConstraint(
+                "CK_Quizzes_MaxAttempts",
+                "[MaxAttempts] IS NULL OR [MaxAttempts] > 0");
+
+            table.HasCheckConstraint(
+                "CK_Quizzes_Status",
+                "[Status] IN ('draft', 'published')");
+        });
+
+        
         builder.HasQueryFilter(q => !q.IsDeleted);
     }
 }

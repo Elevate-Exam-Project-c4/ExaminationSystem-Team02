@@ -1,5 +1,5 @@
-﻿using exam_system.Persistence.Context;
-using exam_system.Shared.RequestResponseResult;
+﻿using exam_system.Features.Shared.RequestResponseResult;
+using exam_system.Persistence.Context;
 using MediatR;
 
 namespace exam_system.Common.Behaviors

@@ -10,31 +10,53 @@ internal class AttemptAnswerConfiguration : IEntityTypeConfiguration<AttemptAnsw
     {
         builder.HasKey(a => a.Id);
 
+        builder.Property(a => a.SelectedOptionId)
+               .IsRequired(false);
+
+        builder.Property(a => a.IsCorrect)
+               .IsRequired(false);
+
         builder.Property(a => a.AnsweredAt)
+               .HasColumnType("datetime2")
+               .IsConcurrencyToken()
                .IsRequired();
 
         builder.Property(a => a.IsDeleted)
                .HasDefaultValue(false);
 
-        builder.HasOne<exam_system.Domain.Entities.Quizzes.QuizAttempt>()
+        builder.HasOne(a => a.Attempt)
                .WithMany(a => a.AttemptAnswers)
                .HasForeignKey(a => a.AttemptId)
-               .OnDelete(DeleteBehavior.Cascade);
-
-        builder.HasOne(a => a.Question)
-               .WithMany()
-               .HasForeignKey(a => a.QuestionId)
                .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne(a => a.SelectedAnswerOpation)
-               .WithMany()
-               .HasForeignKey(a => a.SelectedOptionId)
-               .IsRequired(false)
-               .OnDelete(DeleteBehavior.SetNull);
+        builder.HasOne(a => a.AttemptQuestion)
+               .WithOne(aq => aq.AttemptAnswer)
+               .HasForeignKey<AttemptAnswer>(a => new
+               {
+                   a.AttemptId,
+                   a.QuestionId
+               })
+               .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasIndex(a => new { a.AttemptId, a.QuestionId })
-               .IsUnique();
+        builder.HasOne(a => a.SelectedOption)
+               .WithMany()
+               .HasForeignKey(a => new
+               {
+                   a.AttemptId,
+                   a.QuestionId,
+                   a.SelectedOptionId
+               })
+               .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasIndex(a => new
+        {
+            a.AttemptId,
+            a.QuestionId
+        })
+        .IsUnique();
 
         builder.HasQueryFilter(a => !a.IsDeleted);
+
+        builder.ToTable("AttemptAnswers");
     }
 }

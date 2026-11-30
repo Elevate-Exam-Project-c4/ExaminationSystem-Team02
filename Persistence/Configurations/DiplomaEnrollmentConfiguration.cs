@@ -8,9 +8,12 @@ internal class DiplomaEnrollmentConfiguration : IEntityTypeConfiguration<Diploma
 {
     public void Configure(EntityTypeBuilder<DiplomaEnrollment> builder)
     {
+        builder.ToTable("Enrollments");
+
         builder.HasKey(e => e.Id);
 
         builder.Property(e => e.EnrolledAt)
+               .HasColumnType("datetime2")
                .IsRequired();
 
         builder.Property(e => e.IsDeleted)
@@ -24,10 +27,14 @@ internal class DiplomaEnrollmentConfiguration : IEntityTypeConfiguration<Diploma
         builder.HasOne(e => e.Diploma)
                .WithMany(d => d.StudentDiplomaEnrollments)
                .HasForeignKey(e => e.DiplomaId)
-               .OnDelete(DeleteBehavior.Cascade);
+               .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasIndex(e => new { e.StudentId, e.DiplomaId })
-               .IsUnique();
+        builder.HasIndex(e => new
+        {
+            e.StudentId,
+            e.DiplomaId
+        })
+        .IsUnique();
 
         builder.HasQueryFilter(e => !e.IsDeleted);
     }

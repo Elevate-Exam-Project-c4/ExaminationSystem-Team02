@@ -1,3 +1,4 @@
+using exam_system.Domain.Common;
 using exam_system.Domain.Entities.Attempts;
 using exam_system.Domain.Entities.Diplomas;
 using exam_system.Domain.Entities.Identity;
@@ -27,7 +28,6 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid
     }
     public DbSet<Option> Options => Set<Option>();
     public DbSet<AttemptAnswer> AttemptAnswers => Set<AttemptAnswer>();
-    public DbSet<AttemptResult> AttemptResults => Set<AttemptResult>();
     public DbSet<Diploma> Diplomas => Set<Diploma>();
     public DbSet<DiplomaEnrollment> DiplomaEnrollments => Set<DiplomaEnrollment>();
     public DbSet<Question> Questions => Set<Question>();
@@ -35,4 +35,41 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid
     public DbSet<QuizAttempt> QuizAttempts => Set<QuizAttempt>();
     public DbSet<QuizQuestion> QuizQuestions => Set<QuizQuestion>();
     public DbSet<QuestionOption> QuestionOptions => Set<QuestionOption>();
+    public DbSet<AttemptQuestion> AttemptQuestions => Set<AttemptQuestion>();
+    public DbSet<AttemptQuestionOption> AttemptQuestionOptions => Set<AttemptQuestionOption>();
+    private void ValidateImmutableSnapshots()
+    {
+        ChangeTracker.DetectChanges();
+
+        var invalidEntries = ChangeTracker
+            .Entries<ImmutableSnapshotEntity>()
+            .Any(entry =>
+                entry.State == EntityState.Modified ||
+                entry.State == EntityState.Deleted);
+
+        if (invalidEntries)
+        {
+            throw new InvalidOperationException(
+                "Immutable snapshots cannot be modified or deleted.");
+        }
+    }
+    public override int SaveChanges(
+    bool acceptAllChangesOnSuccess)
+    {
+        ValidateImmutableSnapshots();
+
+        return base.SaveChanges(
+            acceptAllChangesOnSuccess);
+    }
+
+    public override Task<int> SaveChangesAsync(
+        bool acceptAllChangesOnSuccess,
+        CancellationToken cancellationToken = default)
+    {
+        ValidateImmutableSnapshots();
+
+        return base.SaveChangesAsync(
+            acceptAllChangesOnSuccess,
+            cancellationToken);
+    }
 }

@@ -1,4 +1,4 @@
-﻿using exam_system.Shared.RequestResponseResult;
+﻿using exam_system.Features.Shared.RequestResponseResult;
 using FluentValidation;
 using MediatR;
 
