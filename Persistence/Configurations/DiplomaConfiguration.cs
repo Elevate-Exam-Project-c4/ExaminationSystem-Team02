@@ -8,6 +8,8 @@ internal class DiplomaConfiguration : IEntityTypeConfiguration<Diploma>
 {
     public void Configure(EntityTypeBuilder<Diploma> builder)
     {
+        builder.ToTable("Diplomas");
+
         builder.HasKey(d => d.Id);
 
         builder.Property(d => d.Title)
