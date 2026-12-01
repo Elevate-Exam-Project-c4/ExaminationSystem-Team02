@@ -34,7 +34,7 @@ internal class QuizConfiguration : IEntityTypeConfiguration<Quiz>
                .IsRequired();
 
         builder.HasOne(q => q.Diploma)
-               .WithMany(d => d.QuizzesQuizzes)
+               .WithMany(d => d.Quizzes)
                .HasForeignKey(q => q.DiplomaId)
                .OnDelete(DeleteBehavior.Cascade);
 
