@@ -1,11 +1,12 @@
 using exam_system.Domain.Common;
 using exam_system.Persistence.Context;
 using Microsoft.EntityFrameworkCore;
+using Org.BouncyCastle.Asn1;
 
 namespace exam_system.Persistence.DataAccess;
 
 public sealed class GenericRepository<TEntity> : IGenericRepository<TEntity>
-    where TEntity : SoftDeletableEntity
+    where TEntity : AuditableEntity
 {
     private readonly DbSet<TEntity> _entities;
 
@@ -28,21 +29,39 @@ public sealed class GenericRepository<TEntity> : IGenericRepository<TEntity>
         return query;
     }
 
-    public async Task AddAsync(TEntity entity, CancellationToken cancellationToken = default) =>
-       await _entities.AddAsync(entity, cancellationToken);
+    public async Task AddAsync(TEntity entity, CancellationToken cancellationToken = default)
+    {
+        var now = DateTime.UtcNow;
+
+        entity.CreatedAt = now;
+        entity.UpdatedAt = now;
+
+        await _entities.AddAsync(entity,cancellationToken);
+    }
 
     public void Update(TEntity entity)
     {
+        if (entity is ImmutableSnapshotEntity)
+        {
+            throw new InvalidOperationException(
+                "Immutable snapshots cannot be updated.");
+        }
         entity.UpdatedAt = DateTime.UtcNow;
         _entities.Update(entity);
     }
     public void Delete(TEntity entity)
     {
+        if (entity is not SoftDeletableEntity softDeletable)
+        {
+            throw new InvalidOperationException(
+                "This entity does not support soft deletion.");
+        }
+
         var now = DateTime.UtcNow;
 
-        entity.IsDeleted = true;
-        entity.DeletedAt = now;
-        entity.UpdatedAt = now;
+        softDeletable.IsDeleted = true;
+        softDeletable.DeletedAt = now;
+        softDeletable.UpdatedAt = now;
 
         _entities.Update(entity);
     }
@@ -50,6 +69,28 @@ public sealed class GenericRepository<TEntity> : IGenericRepository<TEntity>
     {
         var entity = await _entities.FindAsync(keyValues,cancellationToken);
 
-        return entity is null || entity.IsDeleted? null :entity;
+        if (entity is SoftDeletableEntity
+            {
+                IsDeleted: true
+            })
+        {
+            return null;
+        }
+
+        return entity;
+    }
+    public async Task AddRangeAsync(IEnumerable<TEntity> entities,CancellationToken cancellationToken = default)
+    {
+        var items = entities.ToList();
+
+        var now = DateTime.UtcNow;
+
+        foreach (var entity in items)
+        {
+            entity.CreatedAt = now;
+            entity.UpdatedAt = now;
+        }
+
+        await _entities.AddRangeAsync(items,cancellationToken);
     }
 }
