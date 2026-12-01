@@ -37,7 +37,7 @@ namespace exam_system.Persistence.Configurations
                    .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(qo => qo.Option)
-                   .WithMany()
+                   .WithMany(o => o.QuestionOptions)
                    .HasForeignKey(qo => qo.OptionId)
                    .OnDelete(DeleteBehavior.Restrict);
 
