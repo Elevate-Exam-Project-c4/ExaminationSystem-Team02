@@ -1,9 +1,6 @@
 namespace exam_system.Domain.Common;
 
-public abstract class BaseEntity<TKey>
+public abstract class BaseEntity<TKey> : SoftDeletableEntity
 {
-
     public TKey Id { get; set; } = default!;
-
-    public bool IsDeleted { get; set; }
 }

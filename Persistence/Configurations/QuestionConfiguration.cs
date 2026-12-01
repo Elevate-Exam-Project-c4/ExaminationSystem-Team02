@@ -8,25 +8,30 @@ internal class QuestionConfiguration : IEntityTypeConfiguration<Question>
 {
     public void Configure(EntityTypeBuilder<Question> builder)
     {
+        builder.ToTable("Questions");
+
         builder.HasKey(q => q.Id);
 
         builder.Property(q => q.QuestionText)
+               .HasColumnName("Text")
                .IsRequired()
                .HasMaxLength(2000);
 
         builder.Property(q => q.Explanation)
                .HasMaxLength(2000);
 
+        builder.Property(q => q.CreatedAt)
+               .HasColumnType("datetime2")
+               .IsRequired();
+
+        builder.Property(q => q.UpdatedAt)
+               .HasColumnType("datetime2")
+               .IsRequired();
+
         builder.Property(q => q.IsDeleted)
                .HasDefaultValue(false);
 
-        builder.Property(q => q.OrderIndex)
-               .IsRequired();
-
-        builder.HasOne(q => q.Quiz)
-               .WithMany()
-               .HasForeignKey(q => q.QuizId)
-               .OnDelete(DeleteBehavior.Cascade);
+        builder.HasIndex(q => q.IsDeleted);
 
         builder.HasQueryFilter(q => !q.IsDeleted);
     }
