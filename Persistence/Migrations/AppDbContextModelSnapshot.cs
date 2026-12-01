@@ -180,6 +180,8 @@ namespace exam_system.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("IsDeleted");
+
                     b.ToTable("AnswerOptions");
                 });
 
@@ -695,7 +697,7 @@ namespace exam_system.Persistence.Migrations
             modelBuilder.Entity("exam_system.Domain.Entities.Questions.QuestionOption", b =>
                 {
                     b.HasOne("exam_system.Domain.Entities.Attempts.AnswerOption", "AnswerOption")
-                        .WithMany()
+                        .WithMany("QuestionOptions")
                         .HasForeignKey("AnswerOptionId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -739,6 +741,11 @@ namespace exam_system.Persistence.Migrations
                     b.Navigation("Quiz");
 
                     b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("exam_system.Domain.Entities.Attempts.AnswerOption", b =>
+                {
+                    b.Navigation("QuestionOptions");
                 });
 
             modelBuilder.Entity("exam_system.Domain.Entities.Diplomas.Diploma", b =>

@@ -1,3 +1,4 @@
+using exam_system.Common.Behaviors;
 using exam_system.Common.Extensions;
 using exam_system.Persistence;
 using FluentValidation;
@@ -13,6 +14,9 @@ builder.Services.AddPersistenceServices(builder.Configuration);
 builder.Services.AddSwaggerGen();
 builder.Services.AddMediatR(Assembly.GetExecutingAssembly());
 builder.Services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
+builder.Services.AddTransient(
+    typeof(IPipelineBehavior<,>),
+    typeof(ValidationBehavior<,>));
 
 var app = builder.Build();
 

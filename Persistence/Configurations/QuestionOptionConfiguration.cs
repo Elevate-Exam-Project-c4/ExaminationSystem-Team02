@@ -42,9 +42,9 @@ internal class QuestionOptionConfiguration
 
         // Relationship with AnswerOption
         builder.HasOne(x => x.AnswerOption)
-               .WithMany()
-               .HasForeignKey(x => x.AnswerOptionId)
-               .OnDelete(DeleteBehavior.Restrict);
+     .WithMany(x => x.QuestionOptions)
+     .HasForeignKey(x => x.AnswerOptionId)
+     .OnDelete(DeleteBehavior.Restrict);
 
         // Global Query Filter
         builder.HasQueryFilter(x => !x.IsDeleted);

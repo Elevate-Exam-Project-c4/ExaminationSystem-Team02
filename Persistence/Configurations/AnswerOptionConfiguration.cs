@@ -18,5 +18,6 @@ internal class AnswerOptionConfiguration : IEntityTypeConfiguration<AnswerOption
                .HasDefaultValue(false);
 
         builder.HasQueryFilter(a => !a.IsDeleted);
+        builder.HasIndex(x => x.IsDeleted);
     }
 }
