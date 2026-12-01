@@ -11,7 +11,7 @@ public sealed class UnitOfWork : IUnitOfWork
     {
         _dbContext = dbContext;
     }
-    public Task<int> CompleteAsync() => _dbContext.SaveChangesAsync();
+    public Task<int> CompleteAsync(CancellationToken cancellationToken = default) => _dbContext.SaveChangesAsync(cancellationToken);
 
     public ValueTask DisposeAsync() => _dbContext.DisposeAsync();
 }

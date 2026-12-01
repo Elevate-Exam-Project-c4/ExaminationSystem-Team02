@@ -1,4 +1,3 @@
-using exam_system.Common.Enums.Diploma;
 using exam_system.Domain.Entities.Diplomas;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -9,6 +8,8 @@ internal class DiplomaConfiguration : IEntityTypeConfiguration<Diploma>
 {
     public void Configure(EntityTypeBuilder<Diploma> builder)
     {
+        builder.ToTable("Diplomas");
+
         builder.HasKey(d => d.Id);
 
         builder.Property(d => d.Title)
@@ -18,24 +19,8 @@ internal class DiplomaConfiguration : IEntityTypeConfiguration<Diploma>
         builder.Property(d => d.Description)
                .HasMaxLength(1000);
 
-        builder.Property(d => d.Status)
-               .HasConversion(
-                    s => s.ToString(),
-                    s => (DiplomaStatus)Enum.Parse(typeof(DiplomaStatus), s)
-               );
-
         builder.Property(d => d.IsDeleted)
                .HasDefaultValue(false);
-
-        builder.HasMany(d => d.QuizzesQuizzes)
-               .WithOne(q => q.Diploma)
-               .HasForeignKey(q => q.DiplomaId)
-               .OnDelete(DeleteBehavior.Cascade);
-
-        builder.HasMany(d => d.StudentDiplomaEnrollments)
-               .WithOne(e => e.Diploma)
-               .HasForeignKey(e => e.DiplomaId)
-               .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasQueryFilter(d => !d.IsDeleted);
     }

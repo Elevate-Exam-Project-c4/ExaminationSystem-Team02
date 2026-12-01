@@ -1,10 +1,10 @@
 ﻿using MediatR;
 using Microsoft.EntityFrameworkCore;
-using exam_system.Domain.Entities.Attempts;
+using exam_system.Domain.Entities.Options;
 using exam_system.Features.Quizzes.AdminManageOptions.DTOs;
 using exam_system.Persistence.DataAccess;
 
-using Results = global::exam_system.Shared.RequestResponseResult;
+using Results = global::exam_system.Features.Shared.RequestResponseResult;
 
 namespace exam_system.Features.Quizzes.AdminManageOptions.Queries
 {
@@ -15,10 +15,10 @@ namespace exam_system.Features.Quizzes.AdminManageOptions.Queries
         : IRequestHandler<GetOptionByIdQuery,
             Results.RequestResponse<OptionDto>>
     {
-        private readonly IGenericRepository<AnswerOption> _repository;
+        private readonly IGenericRepository<Option> _repository;
 
         public GetOptionByIdQueryHandler(
-            IGenericRepository<AnswerOption> repository)
+            IGenericRepository<Option> repository)
         {
             _repository = repository;
         }

@@ -2,71 +2,57 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace exam_system.Persistence.Configurations;
-
-internal class QuestionOptionConfiguration
-    : IEntityTypeConfiguration<QuestionOption>
+namespace exam_system.Persistence.Configurations
 {
-    public void Configure(EntityTypeBuilder<QuestionOption> builder)
+    public class QuestionOptionConfiguration : IEntityTypeConfiguration<QuestionOption>
     {
-        builder.HasKey(x => new
+        public void Configure(EntityTypeBuilder<QuestionOption> builder)
         {
-            x.QuestionId,
-            x.AnswerOptionId
-        });
+            builder.ToTable("QuestionOptions", table =>
+            {
+                table.HasCheckConstraint(
+                    "CK_QuestionOptions_OrderIndex",
+                    "[OrderIndex] >= 0");
+            });
 
-        // Properties
-        builder.Property(x => x.IsCorrect)
-               .IsRequired();
+            builder.HasKey(qo => new
+            {
+                qo.QuestionId,
+                qo.OptionId
+            });
 
-        builder.Property(x => x.OrderIndex)
-               .IsRequired();
+            builder.Property(qo => qo.IsCorrect)
+                   .HasDefaultValue(false);
 
-        builder.Property(x => x.CreatedAt)
-               .IsRequired();
+            builder.Property(qo => qo.OrderIndex)
+                   .IsRequired()
+                   .HasDefaultValue(0);
 
-        builder.Property(x => x.UpdatedAt)
-               .IsRequired();
+            builder.Property(qo => qo.IsDeleted)
+                   .HasDefaultValue(false);
 
-        builder.Property(x => x.DeletedAt)
-               .IsRequired(false);
+            builder.HasOne(qo => qo.Question)
+                   .WithMany()
+                   .HasForeignKey(qo => qo.QuestionId)
+                   .OnDelete(DeleteBehavior.Restrict);
 
-        builder.Property(x => x.IsDeleted)
-               .HasDefaultValue(false);
+            builder.HasOne(qo => qo.Option)
+                   .WithMany(o => o.QuestionOptions)
+                   .HasForeignKey(qo => qo.OptionId)
+                   .OnDelete(DeleteBehavior.Restrict);
 
-        // Relationship with Question
-        builder.HasOne(x => x.Question)
-               .WithMany()
-               .HasForeignKey(x => x.QuestionId)
-               .OnDelete(DeleteBehavior.Restrict);
+            builder.HasIndex(qo => new
+            {
+                qo.OptionId,
+                qo.IsDeleted
+            });
 
-        // Relationship with AnswerOption
-        builder.HasOne(x => x.AnswerOption)
-     .WithMany(x => x.QuestionOptions)
-     .HasForeignKey(x => x.AnswerOptionId)
-     .OnDelete(DeleteBehavior.Restrict);
+            builder.HasIndex(qo => qo.QuestionId)
+                   .IsUnique()
+                   .HasFilter(
+                       "[IsCorrect] = 1 AND [IsDeleted] = 0");
 
-        // Global Query Filter
-        builder.HasQueryFilter(x => !x.IsDeleted);
-
-        // Index for linked option lookup
-        builder.HasIndex(x => new
-        {
-            x.AnswerOptionId,
-            x.IsDeleted
-        });
-
-        // Only one active correct option per question
-        builder.HasIndex(x => x.QuestionId)
-               .IsUnique()
-               .HasFilter("[IsCorrect] = 1 AND [IsDeleted] = 0");
-
-        // OrderIndex must be non-negative
-        builder.ToTable(t =>
-        {
-            t.HasCheckConstraint(
-                "CK_QuestionOption_OrderIndex",
-                "[OrderIndex] >= 0");
-        });
+            builder.HasQueryFilter(qo => !qo.IsDeleted);
+        }
     }
 }

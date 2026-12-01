@@ -2,13 +2,13 @@
 using exam_system.Features.Quizzes.AdminManageOptions.DTOs;
 using exam_system.Features.Quizzes.AdminManageOptions.Queries;
 using exam_system.Features.Quizzes.AdminManageOptions.ViewModels;
-using exam_system.Shared.EndpointResponse;
-using exam_system.Shared.Pagination;
+using exam_system.Features.Shared.EndpointResponse;
+using exam_system.Features.Shared.Pagination;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-using Results = global::exam_system.Shared.RequestResponseResult;
+using Results = global::exam_system.Features.Shared.RequestResponseResult;
 
 namespace exam_system.Features.Quizzes.AdminManageOptions.Controllers
 {

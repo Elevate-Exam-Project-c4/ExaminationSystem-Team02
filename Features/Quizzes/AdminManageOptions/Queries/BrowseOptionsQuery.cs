@@ -1,10 +1,10 @@
-﻿using exam_system.Domain.Entities.Attempts;
+﻿using exam_system.Domain.Entities.Options;
 using exam_system.Features.Quizzes.AdminManageOptions.DTOs;
 using exam_system.Persistence.DataAccess;
-using exam_system.Shared.Pagination;
+using exam_system.Features.Shared.Pagination;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
-using Results = global::exam_system.Shared.RequestResponseResult;
+using Results = global::exam_system.Features.Shared.RequestResponseResult;
 
 namespace exam_system.Features.Quizzes.AdminManageOptions.Queries
 {
@@ -18,10 +18,10 @@ namespace exam_system.Features.Quizzes.AdminManageOptions.Queries
         : IRequestHandler<BrowseOptionsQuery,
             Results.RequestResponse<PaginatedResult<OptionDto>>>
     {
-        private readonly IGenericRepository<AnswerOption> _repository;
+        private readonly IGenericRepository<Option> _repository;
 
         public BrowseOptionsQueryHandler(
-            IGenericRepository<AnswerOption> repository)
+            IGenericRepository<Option> repository)
         {
             _repository = repository;
         }

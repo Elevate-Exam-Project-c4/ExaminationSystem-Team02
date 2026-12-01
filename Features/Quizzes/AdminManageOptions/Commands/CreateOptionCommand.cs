@@ -1,10 +1,10 @@
 ﻿using MediatR;
-using exam_system.Domain.Entities.Attempts;
+using exam_system.Domain.Entities.Options;
 using exam_system.Features.Quizzes.AdminManageOptions.DTOs;
 using exam_system.Persistence.DataAccess;
 using Microsoft.EntityFrameworkCore;
 
-using Results = global::exam_system.Shared.RequestResponseResult;
+using Results = global::exam_system.Features.Shared.RequestResponseResult;
 
 namespace exam_system.Features.Quizzes.AdminManageOptions.Commands
 {
@@ -16,11 +16,11 @@ namespace exam_system.Features.Quizzes.AdminManageOptions.Commands
         : IRequestHandler<CreateOptionCommand,
             Results.RequestResponse<OptionDto>>
     {
-        private readonly IGenericRepository<AnswerOption> _repository;
+        private readonly IGenericRepository<Option> _repository;
         private readonly IUnitOfWork _unitOfWork;
 
         public CreateOptionCommandHandler(
-            IGenericRepository<AnswerOption> repository,
+            IGenericRepository<Option> repository,
             IUnitOfWork unitOfWork)
         {
             _repository = repository;
@@ -52,7 +52,7 @@ namespace exam_system.Features.Quizzes.AdminManageOptions.Commands
 
             var now = DateTime.UtcNow;
 
-            var option = new AnswerOption
+            var option = new Option
             {
                 Id = Guid.NewGuid(),
                 Text = text,
