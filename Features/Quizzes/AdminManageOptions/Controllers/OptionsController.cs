@@ -5,7 +5,6 @@ using exam_system.Features.Quizzes.AdminManageOptions.ViewModels;
 using exam_system.Features.Shared.EndpointResponse;
 using exam_system.Features.Shared.Pagination;
 using MediatR;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 using Results = global::exam_system.Features.Shared.RequestResponseResult;
@@ -26,28 +25,23 @@ namespace exam_system.Features.Quizzes.AdminManageOptions.Controllers
 
         [HttpPost]
         public async Task<IActionResult> CreateOption(
-            [FromBody] CreateOptionViewModel model,
-            CancellationToken cancellationToken)
-        {
-            var command = new CreateOptionCommand(model.Text);
+        [FromBody] CreateOptionViewModel model,
+        CancellationToken cancellationToken)
+            {
+                var command = new CreateOptionCommand(model.Text);
 
-            Results.RequestResponse<OptionDto> result =
-                await _mediator.Send(command, cancellationToken);
+                var result = await _mediator.Send(
+                    command,
+                    cancellationToken);
 
-            var response = ResultMapper.Map<OptionDto, OptionViewModel>(
-                result,
-                dto => new OptionViewModel
-                {
-                    Id = dto.Id,
-                    Text = dto.Text,
-                    IsInUse = dto.IsInUse
-                },
-                successMessage: "Option created successfully.",
-                successStatusCode: StatusCodes.Status201Created
-            );
+                var response = ResultMapper.Map<Guid, Guid>(
+                    result,
+                    id => id,
+                    successMessage: "Option created successfully.",
+                    successStatusCode: StatusCodes.Status201Created);
 
-            return StatusCode(response.StatusCode, response);
-        }
+                return StatusCode(response.StatusCode, response);
+            }
 
         [HttpGet("{id:guid}")]
         public async Task<IActionResult> GetOptionById(
@@ -126,14 +120,8 @@ namespace exam_system.Features.Quizzes.AdminManageOptions.Controllers
                 command,
                 cancellationToken);
 
-            var response = ResultMapper.Map<OptionDto, OptionViewModel>(
+            var response = ResultMapper.Map(
                 result,
-                dto => new OptionViewModel
-                {
-                    Id = dto.Id,
-                    Text = dto.Text,
-                    IsInUse = dto.IsInUse
-                },
                 successMessage: "Option updated successfully.",
                 successStatusCode: StatusCodes.Status200OK);
 

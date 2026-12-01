@@ -28,8 +28,8 @@ namespace exam_system.Features.Quizzes.AdminManageOptions.Commands
             DeleteOptionCommand request,
             CancellationToken cancellationToken)
         {
-            var option = await _repository
-                .GetAllAsync(withNoTracking: false)
+            var option = await _repository.GetAll()
+                .AsTracking()
                 .FirstOrDefaultAsync(x =>
                     x.Id == request.Id &&
                     !x.IsDeleted,
@@ -42,13 +42,13 @@ namespace exam_system.Features.Quizzes.AdminManageOptions.Commands
                     "Option was not found.");
             }
 
-            var isInUse = await _repository.GetAllAsync()
-                .AnyAsync(x =>
-                    x.Id == request.Id &&
-                    x.QuestionOptions.Any(q =>
-                        !q.IsDeleted &&
-                        !q.Question.IsDeleted),
-                    cancellationToken);
+            var isInUse = await _repository.GetAll()
+                  .AsNoTracking()
+                  .AnyAsync(x =>
+                      x.Id == request.Id &&
+                      x.QuestionOptions.Any(q =>
+                          !q.Question.IsDeleted),
+                      cancellationToken);
 
             if (isInUse)
             {
@@ -64,7 +64,7 @@ namespace exam_system.Features.Quizzes.AdminManageOptions.Commands
 
             _repository.Delete(option);
 
-            await _unitOfWork.CompleteAsync();
+            await _unitOfWork.CompleteAsync(cancellationToken);
 
             return Results.RequestResponse.Ok();
         }

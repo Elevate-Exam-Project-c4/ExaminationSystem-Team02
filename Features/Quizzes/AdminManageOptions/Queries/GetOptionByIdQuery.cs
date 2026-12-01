@@ -27,7 +27,8 @@ namespace exam_system.Features.Quizzes.AdminManageOptions.Queries
             GetOptionByIdQuery request,
             CancellationToken cancellationToken)
         {
-            var option = await _repository.GetAllAsync()
+            var option = await _repository.GetAll()
+                .AsNoTracking()
                 .Where(x => x.Id == request.Id)
                 .Select(x => new OptionDto
                 {
@@ -37,8 +38,7 @@ namespace exam_system.Features.Quizzes.AdminManageOptions.Queries
                     UpdatedAt = x.UpdatedAt,
 
                     IsInUse = x.QuestionOptions.Any(q =>
-                        !q.IsDeleted &&
-                        !q.Question.IsDeleted)
+                            !q.Question.IsDeleted)
                 })
                 .FirstOrDefaultAsync(cancellationToken);
 
