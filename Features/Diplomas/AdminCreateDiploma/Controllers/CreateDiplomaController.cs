@@ -1,4 +1,5 @@
 ﻿using exam_system.Features.Diplomas.AdminCreateDiploma.Commands;
+using exam_system.Features.Shared.BaseController;
 using exam_system.Features.Shared.EndpointResponse;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -8,9 +9,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace exam_system.Features.Diplomas.AdminCreateDiploma.Controllers
 {
     [Route("api/admin/[controller]")]
-    [ApiController]
     //[Authorize(Roles = "Admin")]
-    public class CreateDiplomaController : ControllerBase
+    public class CreateDiplomaController : ParentController
     {
         private readonly IMediator Mediator;
 

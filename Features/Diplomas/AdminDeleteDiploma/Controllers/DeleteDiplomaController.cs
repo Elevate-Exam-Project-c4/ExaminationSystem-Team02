@@ -1,5 +1,6 @@
 ﻿using exam_system.Features.Diplomas.AdminDeleteDiploma.Commands;
 using exam_system.Features.Diplomas.AdminUpdateDiploma.Commands;
+using exam_system.Features.Shared.BaseController;
 using exam_system.Features.Shared.EndpointResponse;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -9,9 +10,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace exam_system.Features.Diplomas.AdminDeleteDiploma.Controllers
 {
     [Route("api/admin/[controller]")]
-    [ApiController]
     //[Authorize(Roles = "Admin")]
-    public class DeleteDiplomaController : ControllerBase
+    public class DeleteDiplomaController : ParentController
     {
         private readonly IMediator _mediator;
 
