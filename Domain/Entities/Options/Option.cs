@@ -1,12 +1,12 @@
 ﻿using exam_system.Domain.Common;
-using exam_system.Domain.Interfaces;
+using exam_system.Domain.Entities.Questions;
 
 namespace exam_system.Domain.Entities.Options
 {
-    public class Option : BaseEntity, ISoftDeletable
+    public class Option : BaseEntity
     {
         public string Text { get; set; } = default!;
-        public bool IsDeleted { get; set; }
-        public DateTime? DeletedAt { get; set; }
+
+        public ICollection<QuestionOption> QuestionOptions { get; set; } = new List<QuestionOption>();
     }
 }

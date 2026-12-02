@@ -26,25 +26,54 @@ public sealed class GenericRepository<TEntity> : IGenericRepository<TEntity>
         return entity;
     }
 
-    public IQueryable<TEntity> GetAllAsync(bool withNoTracking = true, CancellationToken cancellationToken = default)
+    public IQueryable<TEntity> GetAllAsync()
     {
-        var query = _entities.AsQueryable();
-        if (withNoTracking)
-            query = query.AsNoTracking();
-
-        return query;
+        return _entities;
     }
 
-    public async Task AddAsync(TEntity entity, CancellationToken cancellationToken = default) =>
-       await _entities.AddAsync(entity, cancellationToken);
+    public async Task AddAsync(TEntity entity, CancellationToken cancellationToken = default)
+    {
+        var now = DateTime.UtcNow;
+
+        entity.CreatedAt = now;
+        entity.UpdatedAt = now;
+
+        await _entities.AddAsync(entity,cancellationToken);
+    }
 
     public void Update(TEntity entity)
     {
+        if (entity is IImmutableSnapshotEntity)
+        {
+            throw new InvalidOperationException(
+                "Immutable snapshots cannot be updated.");
+        }
+        entity.UpdatedAt = DateTime.UtcNow;
         _entities.Update(entity);
     }
     public void Delete(TEntity entity)
     {
+        var now = DateTime.UtcNow;
+
+        entity.IsDeleted = true;
+        entity.DeletedAt = now;
+        entity.UpdatedAt = now;
+
         _entities.Update(entity);
     }
     
+    public async Task AddRangeAsync(IEnumerable<TEntity> entities,CancellationToken cancellationToken = default)
+    {
+        var items = entities.ToList();
+
+        var now = DateTime.UtcNow;
+
+        foreach (var entity in items)
+        {
+            entity.CreatedAt = now;
+            entity.UpdatedAt = now;
+        }
+
+        await _entities.AddRangeAsync(items,cancellationToken);
+    }
 }

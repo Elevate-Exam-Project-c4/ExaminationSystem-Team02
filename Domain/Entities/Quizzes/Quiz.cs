@@ -8,16 +8,29 @@ namespace exam_system.Domain.Entities.Quizzes
     public class Quiz : BaseEntity, ISoftDeletable
     {
         public string Title { get; set; } = default!;
-        public TimeSpan Duration { get; set; }
-        public int PassScore { get; set; }
-        public int? MaxAttempts { get; set; }
-        public QuizStatus Status { get; set; } = QuizStatus.Draft;
+
         public string? Instructions { get; set; }
 
+        public DateTime StartDate { get; set; }
+
+        public DateTime EndDate { get; set; }
+
+        public int DurationMinutes { get; set; }
+
+        public decimal PassScore { get; set; } = 60.00m;
+
+        public int? MaxAttempts { get; set; }
+
+        public QuizStatus Status { get; set; }
+            = QuizStatus.Draft;
+
+        public DateTime? PublishedAt { get; set; }
 
         public Guid DiplomaId { get; set; }
+
         public Diploma Diploma { get; set; } = default!;
-        public bool IsDeleted { get; set; }
-        public DateTime? DeletedAt { get; set; }
+
+        public ICollection<QuizAttempt> QuizAttempts
+        { get; set; } = new HashSet<QuizAttempt>();
     }
 }

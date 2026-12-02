@@ -3,7 +3,7 @@ using exam_system.Domain.Entities.Options;
 
 namespace exam_system.Domain.Entities.Questions
 {
-    public class QuestionOption : SoftDeletableEntity
+    public class QuestionOption : BaseEntity
     {
         public Guid QuestionId { get; set; }
 
