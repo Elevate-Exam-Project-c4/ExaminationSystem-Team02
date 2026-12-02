@@ -26,13 +26,9 @@ public sealed class GenericRepository<TEntity> : IGenericRepository<TEntity>
         return entity;
     }
 
-    public IQueryable<TEntity> GetAllAsync(bool withNoTracking = true, CancellationToken cancellationToken = default)
+    public IQueryable<TEntity> GetAllAsync(CancellationToken cancellationToken = default)
     {
-        var query = _entities.AsQueryable();
-        if (withNoTracking)
-            query = query.AsNoTracking();
-
-        return query;
+        return _entities;
     }
 
     public async Task AddAsync(TEntity entity, CancellationToken cancellationToken = default) =>
