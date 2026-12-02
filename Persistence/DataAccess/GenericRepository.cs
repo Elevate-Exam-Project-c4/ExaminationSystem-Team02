@@ -26,7 +26,7 @@ public sealed class GenericRepository<TEntity> : IGenericRepository<TEntity>
         return entity;
     }
 
-    public IQueryable<TEntity> GetAllAsync(CancellationToken cancellationToken = default)
+    public IQueryable<TEntity> GetAllAsync()
     {
         return _entities;
     }
@@ -43,7 +43,7 @@ public sealed class GenericRepository<TEntity> : IGenericRepository<TEntity>
 
     public void Update(TEntity entity)
     {
-        if (entity is ImmutableSnapshotEntity)
+        if (entity is IImmutableSnapshotEntity)
         {
             throw new InvalidOperationException(
                 "Immutable snapshots cannot be updated.");

@@ -35,7 +35,7 @@ namespace exam_system.Features.Quizzes.AdminManageOptions.Commands
             var text = request.Text.Trim();
 
             var option = await _repository
-                .GetAllAsync(withNoTracking: false)
+                .GetAllAsync()
                 .FirstOrDefaultAsync(x =>
                     x.Id == request.Id &&
                     !x.IsDeleted,

@@ -16,6 +16,7 @@ builder.Services.AddPersistenceServices(builder.Configuration);
 
 builder.Services.AddSwaggerGen();
 
+builder.Services.AddScoped<ITransactionContext, TransactionContext>();
 builder.Services.AddMediatR(Assembly.GetExecutingAssembly());
 builder.Services.AddTransient(typeof(IPipelineBehavior<,>),typeof(ValidationBehavior<,>));
 builder.Services.AddTransient(typeof(IPipelineBehavior<,>),typeof(TransactionBehavior<,>));

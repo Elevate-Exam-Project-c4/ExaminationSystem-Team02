@@ -42,7 +42,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
         ChangeTracker.DetectChanges();
 
         var invalidEntries = ChangeTracker
-            .Entries<ImmutableSnapshotEntity>()
+            .Entries<IImmutableSnapshotEntity>()
             .Any(entry =>
                 entry.State == EntityState.Modified ||
                 entry.State == EntityState.Deleted);

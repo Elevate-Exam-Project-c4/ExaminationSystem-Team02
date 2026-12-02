@@ -29,7 +29,7 @@ namespace exam_system.Features.Quizzes.AdminManageOptions.Commands
             CancellationToken cancellationToken)
         {
             var option = await _repository
-                .GetAllAsync(withNoTracking: false)
+                .GetAllAsync()
                 .FirstOrDefaultAsync(x =>
                     x.Id == request.Id &&
                     !x.IsDeleted,

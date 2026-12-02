@@ -1,9 +1,8 @@
 ﻿using exam_system.Domain.Common;
-using exam_system.Domain.Interfaces;
 
 namespace exam_system.Domain.Entities.Identity;
 
-public class OtpCode : BaseEntity, IAuditable, ISoftDeletable
+public class OtpCode : BaseEntity
 {
     public Guid UserId { get; set; }
     public string Email { get; set; } = string.Empty;
@@ -14,8 +13,4 @@ public class OtpCode : BaseEntity, IAuditable, ISoftDeletable
     
     public int AttemptCount { get; set; }
     public DateTime ExpiresAt { get; set; }
-    public DateTime CreatedAt { get; set; }
-    public DateTime? UpdatedAt { get; set; }
-    public bool IsDeleted { get; set; }
-    public DateTime? DeletedAt { get; set;}
 }
