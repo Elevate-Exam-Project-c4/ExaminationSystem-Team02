@@ -5,14 +5,13 @@ using exam_system.Domain.Entities.Identity;
 using exam_system.Domain.Entities.Options;
 using exam_system.Domain.Entities.Questions;
 using exam_system.Domain.Entities.Quizzes;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using System.Reflection;
 
 namespace exam_system.Persistence.Context;
 
-public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>
+public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, Guid>
 {
 
     public AppDbContext(DbContextOptions<AppDbContext> options)
@@ -37,12 +36,13 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid
     public DbSet<QuestionOption> QuestionOptions => Set<QuestionOption>();
     public DbSet<AttemptQuestion> AttemptQuestions => Set<AttemptQuestion>();
     public DbSet<AttemptQuestionOption> AttemptQuestionOptions => Set<AttemptQuestionOption>();
+    public DbSet<OtpCode> OtpCodes => Set<OtpCode>();
     private void ValidateImmutableSnapshots()
     {
         ChangeTracker.DetectChanges();
 
         var invalidEntries = ChangeTracker
-            .Entries<ImmutableSnapshotEntity>()
+            .Entries<IImmutableSnapshotEntity>()
             .Any(entry =>
                 entry.State == EntityState.Modified ||
                 entry.State == EntityState.Deleted);
