@@ -18,6 +18,10 @@ namespace exam_system.Features.Questions.DeleteQuestion.Orchestrators
 
         public async Task<RequestResponse> Handle(DeleteQuestionOrchestrator request, CancellationToken cancellationToken)
         {
+            // Validate deletion eligibility before detaching any relationships.
+            // This is the authoritative business guard for question deletion.
+            // The guard and deletion steps must be protected by
+            // the agreed concurrency strategy.
             var state = await _mediator.Send(new GetQuestionModificationStateQuery(request.QuestionId),cancellationToken);
             if (!state.Success)
             {

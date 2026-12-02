@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace exam_system.Features.Questions.GetQuestionDetails.Controllers
 {
     [Route("api/admin/questions")]
+    // [Authorize(Roles = "Admin")]
     public class GetQuestionDetailsEndpoint : ParentController
     {
         private readonly IMediator _mediator;
@@ -44,7 +45,8 @@ namespace exam_system.Features.Questions.GetQuestionDetails.Controllers
                             new GetQuestionDetailsOptionViewModel(
                                 o.Id,
                                 o.Text,
-                                o.IsCorrect))
+                                o.IsCorrect,
+                                o.OrderIndex))
                             .ToList(),
 
                         data.Quizzes.Select(q =>

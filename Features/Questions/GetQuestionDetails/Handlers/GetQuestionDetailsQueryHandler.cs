@@ -38,7 +38,8 @@ namespace exam_system.Features.Questions.GetQuestionDetails.Handlers
                         new GetQuestionDetailsOptionDto(
                             qo.OptionId,
                             qo.Option.Text,
-                            qo.IsCorrect)).ToList(),
+                            qo.IsCorrect,
+                            qo.OrderIndex)).ToList(),
 
                 Quizzes = q.QuizQuestions
                     .Where(qq => !qq.IsDeleted && !qq.Quiz.IsDeleted)
