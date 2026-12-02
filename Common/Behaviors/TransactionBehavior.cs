@@ -4,73 +4,72 @@ using exam_system.Features.Shared.RequestResponseResult;
 using exam_system.Persistence.Context;
 using MediatR;
 
-namespace exam_system.Common.Behaviors
+namespace exam_system.Common.Behaviors;
+
+public class TransactionBehavior<TRequest, TResponse> 
+    : IPipelineBehavior<TRequest, TResponse>
+        where TRequest : ITransaction<TResponse>
+        where TResponse : RequestResponse, IRequestResponse<TResponse>
 {
-    public class TransactionBehavior<TRequest, TResponse> 
-        : IPipelineBehavior<TRequest, TResponse>
-            where TRequest : ITransaction<TResponse>
-            where TResponse : RequestResponse, IRequestResponse<TResponse>
+    private readonly AppDbContext _dbContext;
+    private readonly ITransactionContext _transcationContext;
+
+    public TransactionBehavior(AppDbContext dbContext, ITransactionContext transactionContext)
     {
-        private readonly AppDbContext _dbContext;
-        private readonly ITransactionContext _transcationContext;
+        _dbContext = dbContext;
+        _transcationContext = transactionContext;
+    }
+    public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
+    {
 
-        public TransactionBehavior(AppDbContext dbContext, ITransactionContext transactionContext)
+        if (_dbContext.Database.CurrentTransaction is not null)
         {
-            _dbContext = dbContext;
-            _transcationContext = transactionContext;
+            return await next();
         }
-        public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
+
+        await using var transaction =
+            await _dbContext.Database
+                .BeginTransactionAsync(cancellationToken);
+
+        _transcationContext.HasActiveTransaction = true;
+
+        try
         {
+            var response = await next();
 
-            if (_dbContext.Database.CurrentTransaction is not null)
+            if (response is not RequestResponse result)
             {
-                return await next();
+                throw new InvalidOperationException(
+                    "Transactional requests must return RequestResponse.");
             }
 
-            await using var transaction =
-                await _dbContext.Database
-                    .BeginTransactionAsync(cancellationToken);
-
-            _transcationContext.HasActiveTransaction = true;
-
-            try
-            {
-                var response = await next();
-
-                if (response is not RequestResponse result)
-                {
-                    throw new InvalidOperationException(
-                        "Transactional requests must return RequestResponse.");
-                }
-
-                if (!result.Success)
-                {
-                    await transaction.RollbackAsync(
-                        CancellationToken.None);
-
-                    _dbContext.ChangeTracker.Clear();
-
-                    return response;
-                }
-                await transaction.CommitAsync(
-                    cancellationToken);
-
-                return response;
-            }
-            catch
+            if (!result.Success)
             {
                 await transaction.RollbackAsync(
                     CancellationToken.None);
 
                 _dbContext.ChangeTracker.Clear();
 
-                throw;
+                return response;
             }
-            finally
-            {
-                _transcationContext.HasActiveTransaction = false;
-            }
+            await transaction.CommitAsync(
+                cancellationToken);
 
+            return response;
         }
+        catch
+        {
+            await transaction.RollbackAsync(
+                CancellationToken.None);
+
+            _dbContext.ChangeTracker.Clear();
+
+            throw;
+        }
+        finally
+        {
+            _transcationContext.HasActiveTransaction = false;
+        }
+
     }
 }

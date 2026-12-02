@@ -14,7 +14,7 @@ public class AuditableInterceptor(TimeProvider timeProvider) : SaveChangesInterc
             return;
         }
         var utcNow = timeProvider.GetUtcNow().UtcDateTime;
-        foreach (var entry in context.ChangeTracker.Entries())
+        foreach (var entry in context.ChangeTracker.Entries<IAuditable>())
         {
             if (entry.State == EntityState.Added &&
                 entry.Entity is ICreatedAt createdAtEntity)

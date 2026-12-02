@@ -1,4 +1,4 @@
-﻿using exam_system.Features.Identity.Register.Commands;
+﻿using exam_system.Features.Identity.Register.Orchestrators;
 using exam_system.Features.Identity.Register.ViewModels;
 using exam_system.Features.Shared.BaseController;
 using exam_system.Features.Shared.EndpointResponse;
@@ -12,12 +12,14 @@ public class RegisterController (ISender sender) : ParentController
     [HttpPost]
     public async Task<ActionResult> Register(RegisterViewModel request, CancellationToken ct)
     {
-        var result = await sender.Send(new RegisterStudentCommand(
+        var result = await sender.Send(new RegisterStudentWorkflow(
             request.FullName,
             request.Email,
             request.Password), ct);
 
-        var response = ResultMapper.Map(result);
+        var response = ResultMapper.Map(result,
+            successMessage: "Student registered successfully",
+            successStatusCode: StatusCodes.Status201Created);
 
         return StatusCode(response.StatusCode, response);
     }

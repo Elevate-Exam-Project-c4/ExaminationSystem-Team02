@@ -1,12 +1,12 @@
-﻿using exam_system.Features.Identity.Register.Commands;
+﻿using exam_system.Features.Identity.Register.Orchestrators;
 using exam_system.Features.Shared.Validation;
 using FluentValidation;
 
 namespace exam_system.Features.Identity.Register.Validators;
 
-public class RegisterStudentCommandValidator : AbstractValidator<RegisterStudentCommand>
+public class RegisterStudentWorkflowValidator : AbstractValidator<RegisterStudentWorkflow>
 {
-    public RegisterStudentCommandValidator()
+    public RegisterStudentWorkflowValidator()
     {
         RuleFor(x => x.FullName)
             .NotEmpty().WithMessage("Full Name is required")
