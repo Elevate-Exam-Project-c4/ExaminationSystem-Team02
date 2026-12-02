@@ -32,12 +32,12 @@ namespace exam_system.Persistence.Configurations
                    .HasDefaultValue(false);
 
             builder.HasOne(qo => qo.Question)
-                   .WithMany()
+                   .WithMany(q => q.QuestionOptions)
                    .HasForeignKey(qo => qo.QuestionId)
                    .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(qo => qo.Option)
-                   .WithMany()
+                   .WithMany(o => o.QuestionOptions)
                    .HasForeignKey(qo => qo.OptionId)
                    .OnDelete(DeleteBehavior.Restrict);
 
