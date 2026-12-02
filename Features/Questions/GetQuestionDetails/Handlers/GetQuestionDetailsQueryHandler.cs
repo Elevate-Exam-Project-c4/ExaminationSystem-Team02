@@ -24,7 +24,7 @@ namespace exam_system.Features.Questions.GetQuestionDetails.Handlers
             // 3-Active question, quiz and relationship filters
             // 4-are explicitly reapplied.
             var question = await _repository
-            .GetAllAsync(cancellationToken: cancellationToken)
+            .GetAllAsync()
             .IgnoreQueryFilters()
             .Where(q => q.Id == request.Id && !q.IsDeleted)
             .Select(q => new

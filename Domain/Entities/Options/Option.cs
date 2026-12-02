@@ -3,7 +3,7 @@ using exam_system.Domain.Entities.Questions;
 
 namespace exam_system.Domain.Entities.Options
 {
-    public class Option : BaseEntity<Guid>
+    public class Option : BaseEntity
     {
         public string Text { get; set; } = default!;
 
