@@ -19,11 +19,11 @@ internal class QuizConfiguration : IEntityTypeConfiguration<Quiz>
                .HasMaxLength(2000);
 
         builder.Property(q => q.StartDate)
-               .HasColumnType("datetime2")
+               .HasColumnType("datetimeoffset")
                .IsRequired();
 
         builder.Property(q => q.EndDate)
-               .HasColumnType("datetime2")
+               .HasColumnType("datetimeoffset")
                .IsRequired();
 
         builder.Property(q => q.DurationMinutes)

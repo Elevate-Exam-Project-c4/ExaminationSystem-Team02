@@ -1,4 +1,4 @@
-﻿using exam_system.Features.Questions.UpdateQuestion.Commands;
+using exam_system.Features.Questions.UpdateQuestion.Commands;
 using exam_system.Features.Questions.UpdateQuestion.ViewModels;
 using exam_system.Features.Shared.BaseController;
 using exam_system.Features.Shared.EndpointResponse;
@@ -12,7 +12,7 @@ namespace exam_system.Features.Questions.UpdateQuestion.Controllers
     {
         private readonly IMediator _mediator;
 
-        public UpdateQuestionEndpoint(IMediator mediator)
+        public UpdateQuestionEndpoint(IMediator mediator) : base(mediator)
         {
             _mediator = mediator;
         }

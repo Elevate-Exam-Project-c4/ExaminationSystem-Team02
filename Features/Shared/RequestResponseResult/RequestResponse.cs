@@ -36,7 +36,7 @@ public class RequestResponse : IRequestResponse<RequestResponse>
     public static RequestResponse Fail(params Error[] errors)
         => new(false, errors);
 
-    public static implicit operator RequestResponse (Error[] errors) => Fail(errors);
+    public static implicit operator RequestResponse(Error[] errors) => Fail(errors);
     public static implicit operator RequestResponse(Error error) => Fail(error);
 }
 
@@ -49,7 +49,7 @@ public class RequestResponse<T> : RequestResponse, IRequestResponse<RequestRespo
 
     private RequestResponse(bool success, T? data, IEnumerable<Error> errors) : base(success, errors)
     {
-        _data = data; 
+        _data = data;
     }
 
     public static RequestResponse<T> Ok(T data)

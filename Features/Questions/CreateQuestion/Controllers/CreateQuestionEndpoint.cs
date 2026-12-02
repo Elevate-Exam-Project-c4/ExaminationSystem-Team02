@@ -1,4 +1,4 @@
-﻿using exam_system.Features.Questions.CreateQuestion.Commands;
+using exam_system.Features.Questions.CreateQuestion.Commands;
 using exam_system.Features.Questions.CreateQuestion.ViewModels;
 using exam_system.Features.Shared.BaseController;
 using exam_system.Features.Shared.EndpointResponse;
@@ -11,7 +11,7 @@ namespace exam_system.Features.Questions.CreateQuestion.Controllers
     public class CreateQuestionEndpoint : ParentController
     {
         private readonly IMediator _mediator;
-        public CreateQuestionEndpoint(IMediator mediator)
+        public CreateQuestionEndpoint(IMediator mediator) : base(mediator)
         {
             _mediator = mediator;
         }

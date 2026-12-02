@@ -1,4 +1,4 @@
-﻿using exam_system.Features.Questions.BrowseQuestions.DTOs;
+using exam_system.Features.Questions.BrowseQuestions.DTOs;
 using exam_system.Features.Questions.BrowseQuestions.Queries;
 using exam_system.Features.Questions.BrowseQuestions.ViewModels;
 using exam_system.Features.Shared.BaseController;
@@ -14,7 +14,7 @@ namespace exam_system.Features.Questions.BrowseQuestions.Controllers
     {
         private readonly IMediator _mediator;
 
-        public BrowseQuestionsEndpoint(IMediator mediator)
+        public BrowseQuestionsEndpoint(IMediator mediator) : base(mediator)
         {
             _mediator = mediator;
         }
