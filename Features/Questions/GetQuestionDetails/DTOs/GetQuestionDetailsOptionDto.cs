@@ -3,5 +3,6 @@
     public record GetQuestionDetailsOptionDto(
     Guid Id,
     string Text,
-    bool IsCorrect);
+    bool IsCorrect,
+    int OrderIndex);
 }

@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace exam_system.Features.Questions.DeleteQuestion.Controllers
 {
     [Route("api/admin/questions")]
+    // [Authorize(Roles = "Admin")]
     public class DeleteQuestionEndpoint : ParentController
     {
         private readonly IMediator _mediator;
