@@ -29,6 +29,7 @@ namespace exam_system.Domain.Entities.Quizzes
 
         public Diploma Diploma { get; set; } = default!;
 
-
+        public ICollection<QuizAttempt> QuizAttempts
+        { get; set; } = new HashSet<QuizAttempt>();
     }
 }

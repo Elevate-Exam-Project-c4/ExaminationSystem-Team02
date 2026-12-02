@@ -9,5 +9,8 @@ namespace exam_system.Domain.Entities.Diplomas
         public string? Description { get; set; }
         public ICollection<Quiz> Quizzes { get; set; } = new HashSet<Quiz>();
         public ICollection<DiplomaEnrollment> StudentDiplomaEnrollments { get; set; } = new HashSet<DiplomaEnrollment>();
+
+
+
     }
 }

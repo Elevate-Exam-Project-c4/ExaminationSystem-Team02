@@ -62,9 +62,9 @@ internal class QuizAttemptConfiguration : IEntityTypeConfiguration<QuizAttempt>
 
         builder.HasQueryFilter(a => !a.IsDeleted);
 
-        
+
         builder.HasOne(a => a.Quiz)
-               .WithMany()
+               .WithMany(q => q.QuizAttempts)
                .HasForeignKey(a => a.QuizId)
                .OnDelete(DeleteBehavior.Restrict);
 

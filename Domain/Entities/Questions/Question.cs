@@ -6,5 +6,10 @@ namespace exam_system.Domain.Entities.Questions
     {
         public string QuestionText { get; set; } = null!;
         public string? Explanation { get; set; }
+        public ICollection<QuestionOption> QuestionOptions
+        { get; set; } = new HashSet<QuestionOption>();
+
+        public ICollection<QuizQuestion> QuizQuestions
+        { get; set; } = new HashSet<QuizQuestion>();
     }
 }
