@@ -18,6 +18,11 @@ namespace exam_system.Features.Questions.GetQuestionDetails.Handlers
         }
         public async Task<RequestResponse<GetQuestionDetailsDto>> Handle(GetQuestionDetailsQuery request, CancellationToken cancellationToken)
         {
+            // This why i use IgnoreQueryFilters
+            // 1-Include historical attempts, even if soft-deleted,
+            // 2-when evaluating question locking eligibility.
+            // 3-Active question, quiz and relationship filters
+            // 4-are explicitly reapplied.
             var question = await _repository
             .GetAllAsync(cancellationToken: cancellationToken)
             .IgnoreQueryFilters()

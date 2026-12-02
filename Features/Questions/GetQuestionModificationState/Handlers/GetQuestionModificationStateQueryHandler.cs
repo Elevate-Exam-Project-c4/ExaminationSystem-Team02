@@ -18,6 +18,11 @@ namespace exam_system.Features.Questions.GetQuestionModificationState.Handlers
         }
         public async Task<RequestResponse<GetQuestionModificationStateDto>> Handle(GetQuestionModificationStateQuery request, CancellationToken cancellationToken)
         {
+            // This why i use IgnoreQueryFilters
+            // 1-Include historical attempts, even if soft-deleted,
+            // 2-when evaluating question locking eligibility.
+            // 3-Active question, quiz and relationship filters
+            // 4-are explicitly reapplied.
             var state = await _repository
             .GetAllAsync(cancellationToken: cancellationToken)
             .IgnoreQueryFilters()
