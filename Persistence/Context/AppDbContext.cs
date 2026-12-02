@@ -36,6 +36,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
     public DbSet<QuestionOption> QuestionOptions => Set<QuestionOption>();
     public DbSet<AttemptQuestion> AttemptQuestions => Set<AttemptQuestion>();
     public DbSet<AttemptQuestionOption> AttemptQuestionOptions => Set<AttemptQuestionOption>();
+    public DbSet<OtpCode> OtpCodes => Set<OtpCode>();
     private void ValidateImmutableSnapshots()
     {
         ChangeTracker.DetectChanges();
@@ -65,8 +66,4 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
 
         return base.SaveChangesAsync(acceptAllChangesOnSuccess,cancellationToken);
     }
-    public DbSet<OtpCode> OtpCodes=> Set<OtpCode>();
-
-
-
 }

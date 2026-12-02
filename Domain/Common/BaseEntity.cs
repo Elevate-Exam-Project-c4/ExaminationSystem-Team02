@@ -9,4 +9,10 @@ public abstract class BaseEntity
         Id = Guid.CreateVersion7();
     }
 
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+    public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+
+    public bool IsDeleted { get; set; }
+    public DateTime? DeletedAt { get; set; }
 }
