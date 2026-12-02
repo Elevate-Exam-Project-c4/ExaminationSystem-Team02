@@ -1,9 +1,8 @@
-﻿using exam_system.Domain.Common;
-using exam_system.Domain.Entities.Quizzes;
+﻿using exam_system.Domain.Entities.Quizzes;
 
 namespace exam_system.Domain.Entities.Questions
 {
-    public class QuizQuestion : SoftDeletableEntity
+    public class QuizQuestion 
     {
         public Guid QuizId { get; set; }
 

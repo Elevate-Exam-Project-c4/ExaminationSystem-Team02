@@ -5,18 +5,16 @@ namespace exam_system.Persistence.DataAccess;
 
 public sealed class UnitOfWork(AppDbContext dbContext) : IUnitOfWork
 {
-    private readonly AppDbContext _dbContext = dbContext;
-
     private IDbContextTransaction? _currentTransaction;
 
     public Task<int> CompleteAsync(CancellationToken cancellationToken = default) 
-        => _dbContext.SaveChangesAsync(cancellationToken);
+        => dbContext.SaveChangesAsync(cancellationToken);
 
     public async Task BeginTransactionAsync(CancellationToken cancellationToken = default)
     {
         if (_currentTransaction is not null)
             throw new InvalidOperationException("A transaction is already active.");
-        _currentTransaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
+        _currentTransaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
     }
 
 

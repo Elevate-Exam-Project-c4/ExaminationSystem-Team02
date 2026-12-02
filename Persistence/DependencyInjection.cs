@@ -2,7 +2,6 @@ using exam_system.Common.Constants;
 using exam_system.Domain.Entities.Identity;
 using exam_system.Persistence.Context;
 using exam_system.Persistence.DataAccess;
-using exam_system.Persistence.Interceptors;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -15,22 +14,9 @@ public static class DependencyInjection
 
     public static IServiceCollection AddPersistenceServices(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddScoped<AuditableInterceptor>();
-        services.AddScoped<SoftDeleteInterceptor>();
-
         var connectionString = configuration.GetConnectionString("DefaultConnection");
-        services.AddDbContext<AppDbContext>((sp, options) =>
-        {
-            options.UseSqlServer(connectionString);
-
-            // Interceptors
-            IEnumerable<IInterceptor> interceptors = [
-                sp.GetRequiredService<SoftDeleteInterceptor>(),
-                sp.GetRequiredService<AuditableInterceptor>()
-            ];
-            options.AddInterceptors(interceptors);
-        });
-
+        services.AddDbContext<AppDbContext>(options =>
+            options.UseSqlServer(connectionString));
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
         
