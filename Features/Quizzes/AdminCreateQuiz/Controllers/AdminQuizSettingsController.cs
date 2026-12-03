@@ -2,6 +2,8 @@ using exam_system.Features.Quizzes.AdminCreateQuiz.Commands;
 using exam_system.Features.Quizzes.AdminCreateQuiz.Dtos;
 using exam_system.Features.Quizzes.AdminGetQuizDetail.Queries;
 using exam_system.Features.Quizzes.AdminGetQuizDetail.ViewModels;
+using exam_system.Features.Quizzes.AdminUpdateQuiz.Commands;
+using exam_system.Features.Quizzes.AdminUpdateQuiz.Dtos;
 using exam_system.Features.Shared.BaseController;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -53,6 +55,18 @@ namespace exam_system.Features.Quizzes.AdminCreateQuiz.Controllers
                 dto.Status);
 
             return Ok(viewModel);
+        }
+
+        [HttpPut("{quizId:guid}")]
+        public async Task<ActionResult> Update(
+            Guid diplomaId,
+            Guid quizId,
+            [FromBody] UpdatedQuizSettingsRequestDto request,
+            CancellationToken cancellationToken = default)
+        {
+            var command = new UpdateQuizCommand(diplomaId, quizId, request);
+            var result = await Mediator.Send(command, cancellationToken);
+            return ProcessResponse(result);
         }
     }
 }
