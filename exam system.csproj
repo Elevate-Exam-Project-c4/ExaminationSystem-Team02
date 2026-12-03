@@ -9,13 +9,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="Persistence\Interceptors\**" />
-    <Content Remove="Persistence\Interceptors\**" />
-    <EmbeddedResource Remove="Persistence\Interceptors\**" />
-    <None Remove="Persistence\Interceptors\**" />
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="BCrypt.Net-Next" Version="4.2.0" />
     <PackageReference Include="FluentValidation" Version="12.1.1" />
     <PackageReference Include="FluentValidation.AspNetCore" Version="11.3.1" />
