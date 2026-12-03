@@ -4,7 +4,7 @@ using exam_system.Domain.Entities.Quizzes;
 
 namespace exam_system.Domain.Entities.Attempts
 {
-    public class AttemptQuestion: ImmutableSnapshotEntity
+    public class AttemptQuestion: BaseEntity, IImmutableSnapshotEntity
     {
         public Guid AttemptId { get; set; }
 

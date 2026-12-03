@@ -53,7 +53,6 @@ namespace exam_system.Features.Quizzes.AdminManageOptions.Commands
 
             var option = new Option
             {
-                Id = Guid.NewGuid(),
                 Text = text,
                 CreatedAt = now,
                 UpdatedAt = now,

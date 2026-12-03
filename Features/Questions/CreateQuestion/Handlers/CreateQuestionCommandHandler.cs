@@ -21,7 +21,6 @@ namespace exam_system.Features.Questions.CreateQuestion.Handlers
         {
             var question = new Question
             {
-                Id = Guid.NewGuid(),
                 QuestionText = request.QuestionText.Trim(),
                 Explanation = string.IsNullOrWhiteSpace(request.Explanation) ? null : request.Explanation.Trim()
             };

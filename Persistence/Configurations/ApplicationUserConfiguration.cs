@@ -1,4 +1,4 @@
-using exam_system.Common.Enums.User;
+using exam_system.Common.Enums.Account;
 using exam_system.Domain.Entities.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -11,19 +11,22 @@ internal class ApplicationUserConfiguration : IEntityTypeConfiguration<Applicati
     {
         builder.Property(u => u.FullName)
                .IsRequired()
-               .HasMaxLength(200);
+               .HasMaxLength(100);
 
         builder.Property(u => u.ImageUrl)
                .HasMaxLength(500);
 
         builder.Property(u => u.UserType)
-               .HasConversion(
-                    t => t.ToString(),
-                    t => (UserTypes)Enum.Parse(typeof(UserTypes), t)
-               );
+               .HasConversion<string>();
 
         builder.Property(u => u.CreatedAt)
                .IsRequired();
+
+        builder.Property(u => u.Status)
+            .HasConversion<string>()
+            .HasMaxLength(10)
+            .IsRequired()
+            .HasDefaultValue(AccountStatus.Pending);
 
         builder.HasMany(u => u.StudentDiplomaEnrollments)
                .WithOne(e => e.Student)
@@ -34,5 +37,12 @@ internal class ApplicationUserConfiguration : IEntityTypeConfiguration<Applicati
                .WithOne(a => a.Student)
                .HasForeignKey(a => a.StudentId)
                .OnDelete(DeleteBehavior.Restrict);
+
+        // query filter
+        builder.HasQueryFilter(u => !u.IsDeleted);
+
+        // index cause in every query we will filter based on this column
+        builder.HasIndex(u => u.IsDeleted);
+
     }
 }

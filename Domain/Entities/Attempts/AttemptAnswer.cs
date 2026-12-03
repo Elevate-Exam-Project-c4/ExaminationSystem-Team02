@@ -5,7 +5,7 @@ using exam_system.Domain.Entities.Quizzes;
 
 namespace exam_system.Domain.Entities.Attempts
 {
-    public class AttemptAnswer : BaseEntity<Guid>
+    public class AttemptAnswer : BaseEntity
     {
         public Guid AttemptId { get; set; }
 
@@ -23,5 +23,7 @@ namespace exam_system.Domain.Entities.Attempts
             = default!;
 
         public AttemptQuestionOption? SelectedOption { get; set; }
+        public Question Question { get; set; } = default!;
+        public Option? SelectedAnswerOpation { get; set; }
     }
 }

@@ -1,8 +1,7 @@
-﻿namespace exam_system.Common.Enums.User
+﻿namespace exam_system.Common.Enums.User;
+
+public enum UserTypes : byte
 {
-    public enum UserTypes : byte
-    {
-        Student = 1,
-        Admin = 2
-    }
+    Student = 1,
+    Admin = 2
 }

@@ -5,8 +5,15 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>exam_system</RootNamespace>
-    <UserSecretsId>96e5a7c7-7ac8-4966-8354-48d634faf796</UserSecretsId>
+    <UserSecretsId>086b5e16-4c94-4c4c-afc4-dc76d18e4f1b</UserSecretsId>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Persistence\Interceptors\**" />
+    <Content Remove="Persistence\Interceptors\**" />
+    <EmbeddedResource Remove="Persistence\Interceptors\**" />
+    <None Remove="Persistence\Interceptors\**" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="BCrypt.Net-Next" Version="4.2.0" />
@@ -31,6 +38,10 @@
     <PackageReference Include="MimeKit" Version="4.17.0" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="10.2.3" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Features\Identity\OTP\Queries\" />
   </ItemGroup>
 
 </Project>
