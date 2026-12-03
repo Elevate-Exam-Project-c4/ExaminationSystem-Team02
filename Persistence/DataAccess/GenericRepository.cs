@@ -4,7 +4,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace exam_system.Persistence.DataAccess;
 
-public sealed class GenericRepository<TEntity> : IGenericRepository<TEntity>
+public sealed class GenericRepository<TEntity>
+    : IGenericRepository<TEntity>
     where TEntity : BaseEntity
 {
     private readonly DbSet<TEntity> _entities;
@@ -14,9 +15,22 @@ public sealed class GenericRepository<TEntity> : IGenericRepository<TEntity>
         _entities = dbContext.Set<TEntity>();
     }
 
-    public async Task<TEntity?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<TEntity?> GetByIdAsync(
+        Guid id,
+        CancellationToken cancellationToken = default)
     {
-        return await GetByIdAsync(new object[] { id },cancellationToken);
+        return await GetByIdAsync(
+            new object[] { id },
+            cancellationToken);
+    }
+
+    public async Task<TEntity?> GetByIdAsync(
+        object[] keyValues,
+        CancellationToken cancellationToken = default)
+    {
+        return await _entities.FindAsync(
+            keyValues,
+            cancellationToken);
     }
 
     public IQueryable<TEntity> GetAll()
@@ -24,43 +38,23 @@ public sealed class GenericRepository<TEntity> : IGenericRepository<TEntity>
         return _entities;
     }
 
-    public IQueryable<TEntity> GetAllAsync()
-    {
-        return _entities;
-    }
-
-    public async Task AddAsync(TEntity entity, CancellationToken cancellationToken = default)
+    public async Task AddAsync(
+        TEntity entity,
+        CancellationToken cancellationToken = default)
     {
         var now = DateTime.UtcNow;
 
         entity.CreatedAt = now;
         entity.UpdatedAt = now;
 
-        await _entities.AddAsync(entity,cancellationToken);
+        await _entities.AddAsync(
+            entity,
+            cancellationToken);
     }
 
-    public void Update(TEntity entity)
-    {
-        if (entity is IImmutableSnapshotEntity)
-        {
-            throw new InvalidOperationException(
-                "Immutable snapshots cannot be updated.");
-        }
-        entity.UpdatedAt = DateTime.UtcNow;
-        _entities.Update(entity);
-    }
-    public void Delete(TEntity entity)
-    {
-        var now = DateTime.UtcNow;
-
-        entity.IsDeleted = true;
-        entity.DeletedAt = now;
-        entity.UpdatedAt = now;
-
-        _entities.Update(entity);
-    }
-    
-    public async Task AddRangeAsync(IEnumerable<TEntity> entities,CancellationToken cancellationToken = default)
+    public async Task AddRangeAsync(
+        IEnumerable<TEntity> entities,
+        CancellationToken cancellationToken = default)
     {
         var items = entities.ToList();
 
@@ -72,6 +66,32 @@ public sealed class GenericRepository<TEntity> : IGenericRepository<TEntity>
             entity.UpdatedAt = now;
         }
 
-        await _entities.AddRangeAsync(items,cancellationToken);
+        await _entities.AddRangeAsync(
+            items,
+            cancellationToken);
+    }
+
+    public void Update(TEntity entity)
+    {
+        if (entity is IImmutableSnapshotEntity)
+        {
+            throw new InvalidOperationException(
+                "Immutable snapshots cannot be updated.");
+        }
+
+        entity.UpdatedAt = DateTime.UtcNow;
+
+        _entities.Update(entity);
+    }
+
+    public void Delete(TEntity entity)
+    {
+        var now = DateTime.UtcNow;
+
+        entity.IsDeleted = true;
+        entity.DeletedAt = now;
+        entity.UpdatedAt = now;
+
+        _entities.Update(entity);
     }
 }
