@@ -19,10 +19,10 @@ namespace exam_system.Features.Questions.DeleteQuestion.Handlers
         public async Task<RequestResponse> Handle(DetachQuestionOptionsCommand request, CancellationToken cancellationToken)
         {
             var links = await _repository
-             .GetAllAsync()
-             .Where(x => x.QuestionId == request.QuestionId)
-             .ToListAsync(cancellationToken);
-
+            .GetAll()
+            .AsTracking()
+            .Where(x => x.QuestionId == request.QuestionId)
+            .ToListAsync(cancellationToken);
             if (links.Count == 0)
             {
                 return RequestResponse.Ok();
