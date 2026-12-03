@@ -15,6 +15,7 @@ public interface IGenericRepository<TEntity>
 
     IQueryable<TEntity> GetAll();
 
+
     Task AddAsync(
         TEntity entity,
         CancellationToken cancellationToken = default);
