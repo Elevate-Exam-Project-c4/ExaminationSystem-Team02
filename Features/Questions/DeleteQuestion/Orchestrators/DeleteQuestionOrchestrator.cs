@@ -1,4 +1,5 @@
 ﻿using exam_system.Common.Behaviors;
+using exam_system.Common.Messaging;
 using exam_system.Features.Questions.DeleteQuestion.Commands;
 using exam_system.Features.Questions.GetQuestionModificationState.Queries;
 using exam_system.Features.Shared.RequestResponseResult;
@@ -6,9 +7,9 @@ using MediatR;
 
 namespace exam_system.Features.Questions.DeleteQuestion.Orchestrators
 {
-    public record DeleteQuestionOrchestrator(Guid QuestionId) : IRequest<RequestResponse>, ITransactionalRequest;
+    public record DeleteQuestionOrchestrator(Guid QuestionId) : ITransaction<RequestResponse>;
 
-    public class DeleteQuestionOrchestratorHandler : IRequestHandler<DeleteQuestionOrchestrator, RequestResponse>
+    public class DeleteQuestionOrchestratorHandler : ITransactionHandler<DeleteQuestionOrchestrator, RequestResponse>
     {
         private readonly IMediator _mediator;
         public DeleteQuestionOrchestratorHandler(IMediator mediator)
@@ -18,6 +19,10 @@ namespace exam_system.Features.Questions.DeleteQuestion.Orchestrators
 
         public async Task<RequestResponse> Handle(DeleteQuestionOrchestrator request, CancellationToken cancellationToken)
         {
+            // Validate deletion eligibility before detaching any relationships.
+            // This is the authoritative business guard for question deletion.
+            // The guard and deletion steps must be protected by
+            // the agreed concurrency strategy.
             var state = await _mediator.Send(new GetQuestionModificationStateQuery(request.QuestionId),cancellationToken);
             if (!state.Success)
             {

@@ -3,7 +3,7 @@ using exam_system.Domain.Entities.Options;
 
 namespace exam_system.Domain.Entities.Attempts
 {
-    public class AttemptQuestionOption: ImmutableSnapshotEntity
+    public class AttemptQuestionOption: BaseEntity, IImmutableSnapshotEntity
     {
         public Guid AttemptId { get; set; }
 

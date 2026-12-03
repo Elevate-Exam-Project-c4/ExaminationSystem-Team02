@@ -19,7 +19,12 @@ namespace exam_system.Features.Questions.BrowseQuestions.Handlers
         }
         public async Task<RequestResponse<PaginatedResult<BrowseQuestionsDto>>> Handle(BrowseQuestionsQuery request, CancellationToken cancellationToken)
         {
-            var query = _repository.GetAllAsync(cancellationToken: cancellationToken)
+            // This why i use IgnoreQueryFilters
+            // 1-Include historical attempts, even if soft-deleted,
+            // 2-when evaluating question locking eligibility.
+            // 3-Active question, quiz and relationship filters
+            // 4-are explicitly reapplied.
+            var query = _repository.GetAllAsync()
                  .IgnoreQueryFilters().Where(q => !q.IsDeleted); 
 
             if (!string.IsNullOrWhiteSpace(request.Search))

@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace exam_system.Features.Questions.CreateQuestion.Controllers
 {
     [Route("api/admin/questions")]
+    // [Authorize(Roles = "Admin")]
     public class CreateQuestionEndpoint : ParentController
     {
         private readonly IMediator _mediator;

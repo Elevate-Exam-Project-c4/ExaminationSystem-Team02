@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace exam_system.Features.Shared.BaseController
 {
-
     [ApiController]
     public abstract class ParentController : ControllerBase
     {
