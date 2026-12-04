@@ -1,5 +1,5 @@
-﻿using MediatR;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
+using exam_system.Common.Messaging;
 using exam_system.Domain.Entities.Options;
 using exam_system.Persistence.DataAccess;
 
@@ -10,10 +10,10 @@ namespace exam_system.Features.Quizzes.AdminManageOptions.Commands
     public sealed record UpdateOptionCommand(
         Guid Id,
         string Text
-    ) : IRequest<Results.RequestResponse>;
+    ) : ISerializableTransaction<Results.RequestResponse>;
 
     public class UpdateOptionCommandHandler
-        : IRequestHandler<UpdateOptionCommand,
+        : ITransactionHandler<UpdateOptionCommand,
             Results.RequestResponse>
     {
         private readonly IGenericRepository<Option> _repository;
@@ -52,6 +52,7 @@ namespace exam_system.Features.Quizzes.AdminManageOptions.Commands
                 .AnyAsync(x =>
                     x.Id == request.Id &&
                     x.QuestionOptions.Any(q =>
+                        !q.IsDeleted &&
                         !q.Question.IsDeleted),
                     cancellationToken);
 
