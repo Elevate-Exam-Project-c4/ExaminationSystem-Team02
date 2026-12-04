@@ -11,7 +11,7 @@ namespace exam_system.Features.Diplomas.GetDiplomaDetail.Controllers;
 
 [ApiController]
 [Route("api/diplomas")]
-// [Authorize(Roles = "Student")] // enable once authentication middleware lands (EXAM-4/8), like the other controllers
+// [Authorize(Roles = "Student")] 
 public class GetDiplomaDetailController(ISender sender) : ControllerBase
 {
     /// <summary>EXAM-117: diploma detail with its published quizzes and per-quiz start/resume eligibility.</summary>
