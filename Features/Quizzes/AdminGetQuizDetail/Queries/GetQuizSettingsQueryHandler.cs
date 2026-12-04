@@ -1,5 +1,4 @@
 ﻿using exam_system.Domain.Entities.Quizzes;
-using exam_system.Features.Quizzes.AdminCreateQuiz.Commands;
 using exam_system.Features.Quizzes.AdminCreateQuiz.Dtos;
 using exam_system.Features.Shared.RequestResponseResult;
 using exam_system.Persistence.DataAccess;
@@ -21,13 +20,28 @@ namespace exam_system.Features.Quizzes.AdminGetQuizDetail.Queries
         public async Task<RequestResponse<QuizSettingsResponseDto?>> Handle(GetQuizSettingsQuery query, CancellationToken cancellationToken)
         {
             var quiz = await _quizRepository.GetAllAsync()
-             .FirstOrDefaultAsync(q => q.Id == query.QuizId && q.DiplomaId == query.DiplomaId, cancellationToken);
+                .AsNoTracking()
+                .Where(q => q.Id == query.QuizId
+                    && q.DiplomaId == query.DiplomaId
+                    && !q.IsDeleted
+                    && !q.Diploma.IsDeleted)
+                .Select(q => new QuizSettingsResponseDto(
+                    q.Id,
+                    q.DiplomaId,
+                    q.Title,
+                    q.Instructions,
+                    q.StartDate,
+                    q.EndDate,
+                    q.DurationMinutes,
+                    q.PassScore,
+                    q.MaxAttempts,
+                    q.Status.ToString()))
+                .FirstOrDefaultAsync(cancellationToken);
 
             return quiz is null
-           ? RequestResponse<QuizSettingsResponseDto?>.Fail(
-          Error.NotFound("Quiz.NotFound", "Quiz not found."))
-         : RequestResponse<QuizSettingsResponseDto?>.Ok(
-         CreateQuizCommandHandler.ToResponse(quiz));
+                ? RequestResponse<QuizSettingsResponseDto?>.Fail(
+                    Error.NotFound("Quiz.NotFound", "Quiz not found."))
+                : RequestResponse<QuizSettingsResponseDto?>.Ok(quiz);
         }
     }
 

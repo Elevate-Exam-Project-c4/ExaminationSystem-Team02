@@ -7,6 +7,6 @@ namespace exam_system.Features.Quizzes.AdminCreateQuiz.Commands
     public sealed record class CreateQuizCommand(
         Guid diplomaId,
         QuizSettingsRequestDto quizSettingsRequestDto)
-        : IRequest<RequestResponse<QuizSettingsResponseDto>>;
+        : IRequest<RequestResponse<Guid>>;
 
 }

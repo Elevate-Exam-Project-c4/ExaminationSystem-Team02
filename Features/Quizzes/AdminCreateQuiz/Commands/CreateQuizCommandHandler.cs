@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 namespace exam_system.Features.Quizzes.AdminCreateQuiz.Commands
 {
     public sealed class CreateQuizCommandHandler
-        : IRequestHandler<CreateQuizCommand, RequestResponse<QuizSettingsResponseDto>>
+        : IRequestHandler<CreateQuizCommand, RequestResponse<Guid>>
     {
         private readonly IGenericRepository<Quiz> _quizRepo;
         private readonly IUnitOfWork _unitOfWork;
@@ -21,7 +21,7 @@ namespace exam_system.Features.Quizzes.AdminCreateQuiz.Commands
             _quizRepo = quizRepo;
             _unitOfWork = unitOfWork;
         }
-        public async Task<RequestResponse<QuizSettingsResponseDto>> Handle(CreateQuizCommand request, CancellationToken cancellationToken)
+        public async Task<RequestResponse<Guid>> Handle(CreateQuizCommand request, CancellationToken cancellationToken)
         {
             var settings = request.quizSettingsRequestDto;
             var title = settings.Title.Trim();
@@ -33,13 +33,12 @@ namespace exam_system.Features.Quizzes.AdminCreateQuiz.Commands
 
             if (titleExists)
             {
-                return RequestResponse<QuizSettingsResponseDto>.Fail(
+                return RequestResponse<Guid>.Fail(
                     Error.Conflict("Quiz.TitleAlreadyExists", "A quiz with this title already exists in this diploma.", "Title"));
             }
 
             var quiz = new Quiz
             {
-                Id = Guid.NewGuid(),
                 DiplomaId = request.diplomaId,
                 Title = title,
                 Instructions = settings.Instructions,
@@ -53,11 +52,11 @@ namespace exam_system.Features.Quizzes.AdminCreateQuiz.Commands
             await _quizRepo.AddAsync(quiz, cancellationToken);
             if (await _unitOfWork.CompleteAsync(cancellationToken) <= 0)
             {
-                return RequestResponse<QuizSettingsResponseDto>.Fail(
+                return RequestResponse<Guid>.Fail(
                     Error.Failure(ErrorType.Failure.ToString(), "Failed to create quiz."));
             }
 
-            return RequestResponse<QuizSettingsResponseDto>.Ok(ToResponse(quiz));
+            return RequestResponse<Guid>.Ok(quiz.Id);
 
         }
 

@@ -7,12 +7,19 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace exam_system.Features.Identity.Register.Controllers;
 
-public class RegisterController (ISender sender) : ParentController
+[Route("api/[controller]")]
+public class RegisterController : ParentController
 {
+    private readonly IMediator _mediator;
+
+    public RegisterController(IMediator mediator) : base(mediator)
+    {
+        _mediator = mediator;
+    }
     [HttpPost]
     public async Task<ActionResult> Register(RegisterViewModel request, CancellationToken ct)
     {
-        var result = await sender.Send(new RegisterStudentWorkflow(
+        var result = await _mediator.Send(new RegisterStudentWorkflow(
             request.FullName,
             request.Email,
             request.Password), ct);

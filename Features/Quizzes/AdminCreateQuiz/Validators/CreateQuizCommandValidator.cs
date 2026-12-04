@@ -1,7 +1,6 @@
 using exam_system.Domain.Entities.Diplomas;
 using exam_system.Domain.Entities.Quizzes;
 using exam_system.Features.Quizzes.AdminCreateQuiz.Commands;
-using exam_system.Features.Quizzes.AdminCreateQuiz.Dtos;
 using exam_system.Persistence.DataAccess;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;

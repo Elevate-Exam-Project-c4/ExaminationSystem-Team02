@@ -13,12 +13,9 @@ public sealed class UpdatedQuizSettingsRequestDtoValidator
             .NotEmpty()
             .WithErrorCode("Quiz.TitleRequired")
             .WithMessage("Quiz title is required.")
-            .Must(title => !string.IsNullOrWhiteSpace(title))
-            .WithErrorCode("Quiz.TitleRequired")
-            .WithMessage("Quiz title is required.")
-            .Must(title => title.Trim().Length <= 200)
-            .WithErrorCode("Quiz.TitleTooLong")
-            .WithMessage("Quiz title must not exceed 200 characters.");
+            .Must(title => title.Trim().Length is >= 3 and <= 200)
+            .WithErrorCode("Quiz.InvalidTitleLength")
+            .WithMessage("Quiz title must contain between 3 and 200 characters.");
 
         RuleFor(x => x.Instructions)
             .MaximumLength(2000)

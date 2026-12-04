@@ -25,5 +25,17 @@ namespace exam_system.Features.Shared.BaseController
 
             return StatusCode(endpointResponse.StatusCode, endpointResponse);
         }
+
+        protected ActionResult ProcessResponse<T>(
+            RequestResponse<T> response,
+            int successStatusCode = StatusCodes.Status200OK)
+        {
+            var endpointResponse = ResultMapper.Map(
+                response,
+                data => data,
+                successStatusCode: successStatusCode);
+
+            return StatusCode(endpointResponse.StatusCode, endpointResponse);
+        }
     }
 }

@@ -8,4 +8,4 @@ public sealed record UpdateQuizCommand(
     Guid DiplomaId,
     Guid QuizId,
     UpdatedQuizSettingsRequestDto UpdatedQuizSettingsRequestDto)
-    : IRequest<RequestResponse<UpdatedQuizSettingsResponseDto>>;
+    : IRequest<RequestResponse<Guid>>;
