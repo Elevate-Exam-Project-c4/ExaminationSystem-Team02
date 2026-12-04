@@ -1,6 +1,6 @@
 using exam_system.Common.Messaging;
-using exam_system.Domain.Policies;
-using exam_system.Features.Attempts.AutomaticSubmissionAndRecovery.Commands;
+using exam_system.Features.Diplomas.GetDiplomaDetail.Validators;
+using exam_system.Features.Diplomas.GetDiplomaDetail.Commands;
 using exam_system.Features.Diplomas.GetDiplomaDetail.DTOs;
 using exam_system.Features.Diplomas.GetDiplomaDetail.Queries;
 using exam_system.Features.Shared.RequestResponseResult;
