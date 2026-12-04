@@ -1,5 +1,5 @@
-﻿using MediatR;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
+using exam_system.Common.Messaging;
 using exam_system.Domain.Entities.Options;
 using exam_system.Persistence.DataAccess;
 
@@ -8,10 +8,11 @@ using Results = global::exam_system.Features.Shared.RequestResponseResult;
 namespace exam_system.Features.Quizzes.AdminManageOptions.Commands
 {
     public sealed record DeleteOptionCommand(Guid Id)
-        : IRequest<Results.RequestResponse>;
+        : ISerializableTransaction<Results.RequestResponse>;
 
     public class DeleteOptionCommandHandler
-        : IRequestHandler<DeleteOptionCommand, Results.RequestResponse>
+        : ITransactionHandler<DeleteOptionCommand,
+            Results.RequestResponse>
     {
         private readonly IGenericRepository<Option> _repository;
         private readonly IUnitOfWork _unitOfWork;
@@ -28,8 +29,8 @@ namespace exam_system.Features.Quizzes.AdminManageOptions.Commands
             DeleteOptionCommand request,
             CancellationToken cancellationToken)
         {
-            var option = await _repository
-                .GetAllAsync()
+            var option = await _repository.GetAll()
+                .AsTracking()
                 .FirstOrDefaultAsync(x =>
                     x.Id == request.Id &&
                     !x.IsDeleted,
@@ -42,7 +43,8 @@ namespace exam_system.Features.Quizzes.AdminManageOptions.Commands
                     "Option was not found.");
             }
 
-            var isInUse = await _repository.GetAllAsync()
+            var isInUse = await _repository.GetAll()
+                .AsNoTracking()
                 .AnyAsync(x =>
                     x.Id == request.Id &&
                     x.QuestionOptions.Any(q =>
@@ -57,14 +59,9 @@ namespace exam_system.Features.Quizzes.AdminManageOptions.Commands
                     "An option linked to an active question cannot be deleted.");
             }
 
-            var now = DateTime.UtcNow;
-
-            option.DeletedAt = now;
-            option.UpdatedAt = now;
-
             _repository.Delete(option);
 
-            await _unitOfWork.CompleteAsync();
+            await _unitOfWork.CompleteAsync(cancellationToken);
 
             return Results.RequestResponse.Ok();
         }

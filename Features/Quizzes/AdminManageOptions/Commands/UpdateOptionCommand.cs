@@ -1,7 +1,6 @@
-﻿using MediatR;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
+using exam_system.Common.Messaging;
 using exam_system.Domain.Entities.Options;
-using exam_system.Features.Quizzes.AdminManageOptions.DTOs;
 using exam_system.Persistence.DataAccess;
 
 using Results = global::exam_system.Features.Shared.RequestResponseResult;
@@ -11,11 +10,11 @@ namespace exam_system.Features.Quizzes.AdminManageOptions.Commands
     public sealed record UpdateOptionCommand(
         Guid Id,
         string Text
-    ) : IRequest<Results.RequestResponse<OptionDto>>;
+    ) : ISerializableTransaction<Results.RequestResponse>;
 
     public class UpdateOptionCommandHandler
-        : IRequestHandler<UpdateOptionCommand,
-            Results.RequestResponse<OptionDto>>
+        : ITransactionHandler<UpdateOptionCommand,
+            Results.RequestResponse>
     {
         private readonly IGenericRepository<Option> _repository;
         private readonly IUnitOfWork _unitOfWork;
@@ -28,14 +27,14 @@ namespace exam_system.Features.Quizzes.AdminManageOptions.Commands
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<Results.RequestResponse<OptionDto>> Handle(
+        public async Task<Results.RequestResponse> Handle(
             UpdateOptionCommand request,
             CancellationToken cancellationToken)
         {
             var text = request.Text.Trim();
 
-            var option = await _repository
-                .GetAllAsync()
+            var option = await _repository.GetAll()
+                .AsTracking()
                 .FirstOrDefaultAsync(x =>
                     x.Id == request.Id &&
                     !x.IsDeleted,
@@ -48,7 +47,8 @@ namespace exam_system.Features.Quizzes.AdminManageOptions.Commands
                     "Option was not found.");
             }
 
-            var isInUse = await _repository.GetAllAsync()
+            var isInUse = await _repository.GetAll()
+                .AsNoTracking()
                 .AnyAsync(x =>
                     x.Id == request.Id &&
                     x.QuestionOptions.Any(q =>
@@ -63,7 +63,8 @@ namespace exam_system.Features.Quizzes.AdminManageOptions.Commands
                     "An option linked to an active question cannot be updated.");
             }
 
-            var exists = await _repository.GetAllAsync()
+            var exists = await _repository.GetAll()
+                .AsNoTracking()
                 .AnyAsync(x =>
                     x.Id != request.Id &&
                     !x.IsDeleted &&
@@ -83,18 +84,9 @@ namespace exam_system.Features.Quizzes.AdminManageOptions.Commands
             option.Text = text;
             option.UpdatedAt = DateTime.UtcNow;
 
-            await _unitOfWork.CompleteAsync();
+            await _unitOfWork.CompleteAsync(cancellationToken);
 
-            var dto = new OptionDto
-            {
-                Id = option.Id,
-                Text = option.Text,
-                CreatedAt = option.CreatedAt,
-                UpdatedAt = option.UpdatedAt,
-                IsInUse = false
-            };
-
-            return Results.RequestResponse<OptionDto>.Ok(dto);
+            return Results.RequestResponse.Ok();
         }
     }
 }

@@ -1,6 +1,5 @@
-﻿using MediatR;
+﻿using exam_system.Common.Messaging;
 using exam_system.Domain.Entities.Options;
-using exam_system.Features.Quizzes.AdminManageOptions.DTOs;
 using exam_system.Persistence.DataAccess;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,12 +8,11 @@ using Results = global::exam_system.Features.Shared.RequestResponseResult;
 namespace exam_system.Features.Quizzes.AdminManageOptions.Commands
 {
     public record CreateOptionCommand(string Text)
-        : IRequest<Results.RequestResponse<OptionDto>>;
-    
+        : ISerializableTransaction<Results.RequestResponse<Guid>>;
 
     public class CreateOptionCommandHandler
-        : IRequestHandler<CreateOptionCommand,
-            Results.RequestResponse<OptionDto>>
+        : ITransactionHandler<CreateOptionCommand,
+            Results.RequestResponse<Guid>>
     {
         private readonly IGenericRepository<Option> _repository;
         private readonly IUnitOfWork _unitOfWork;
@@ -27,13 +25,14 @@ namespace exam_system.Features.Quizzes.AdminManageOptions.Commands
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<Results.RequestResponse<OptionDto>> Handle(
-        CreateOptionCommand request,
-        CancellationToken cancellationToken)
+        public async Task<Results.RequestResponse<Guid>> Handle(
+            CreateOptionCommand request,
+            CancellationToken cancellationToken)
         {
             var text = request.Text.Trim();
 
-            var exists = await _repository.GetAllAsync()
+            var exists = await _repository.GetAll()
+                .AsNoTracking()
                 .AnyAsync(
                     x => !x.IsDeleted &&
                          EF.Functions.Collate(
@@ -50,29 +49,20 @@ namespace exam_system.Features.Quizzes.AdminManageOptions.Commands
                     nameof(request.Text));
             }
 
-            var now = DateTime.UtcNow;
-
             var option = new Option
             {
                 Text = text,
-                CreatedAt = now,
-                UpdatedAt = now,
                 IsDeleted = false
             };
 
-            await _repository.AddAsync(option, cancellationToken);
-            await _unitOfWork.CompleteAsync();
+            await _repository.AddAsync(
+                option,
+                cancellationToken);
 
-            var dto = new OptionDto
-            {
-                Id = option.Id,
-                Text = option.Text,
-                CreatedAt = option.CreatedAt,
-                UpdatedAt = option.UpdatedAt,
-                IsInUse = false
-            };
+            await _unitOfWork.CompleteAsync(
+                cancellationToken);
 
-            return Results.RequestResponse<OptionDto>.Ok(dto);
+            return Results.RequestResponse<Guid>.Ok(option.Id);
         }
     }
 }

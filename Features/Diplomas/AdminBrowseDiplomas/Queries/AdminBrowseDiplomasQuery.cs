@@ -22,8 +22,8 @@ namespace exam_system.Features.Diplomas.AdminBrowseDiplomas.Queries
 
         public async Task<RequestResponse<PaginatedResult<AdminBrowseDiplomasDto>>> Handle(AdminBrowseDiplomasQuery query,CancellationToken cancellationToken)
         {
-            var diplomas =  _diplomaRepo.GetAllAsync();
-
+            var diplomas = _diplomaRepo.GetAll()
+                .AsNoTracking();
             var diplomasCount = await diplomas.CountAsync(cancellationToken);
 
             var items = await diplomas

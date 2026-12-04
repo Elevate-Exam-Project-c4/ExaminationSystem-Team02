@@ -30,7 +30,7 @@ namespace exam_system.Features.Quizzes.AdminManageOptions.Queries
             BrowseOptionsQuery request,
             CancellationToken cancellationToken)
         {
-            var query = _repository.GetAllAsync();
+             var query = _repository.GetAll().AsNoTracking();
 
             if (!string.IsNullOrWhiteSpace(request.Search))
             {
@@ -39,9 +39,9 @@ namespace exam_system.Features.Quizzes.AdminManageOptions.Queries
                 query = query.Where(x =>
                     EF.Functions.Collate(
                         x.Text,
-                        "Latin1_General_100_BIN2"
-                    ).Contains(search));
-            }
+                        "Latin1_General_100_CI_AS")
+                    .Contains(search));
+                    }
 
             var totalCount = await query.CountAsync(cancellationToken);
 
@@ -58,7 +58,6 @@ namespace exam_system.Features.Quizzes.AdminManageOptions.Queries
                     UpdatedAt = x.UpdatedAt,
 
                     IsInUse = x.QuestionOptions.Any(q =>
-                        !q.IsDeleted &&
                         !q.Question.IsDeleted)
                 })
                 .ToListAsync(cancellationToken);

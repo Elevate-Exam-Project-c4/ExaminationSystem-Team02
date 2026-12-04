@@ -52,6 +52,14 @@ namespace exam_system.Persistence.Configurations
                    .HasFilter(
                        "[IsCorrect] = 1 AND [IsDeleted] = 0");
 
+            builder.HasIndex(qo => new
+            {
+                qo.QuestionId,
+                qo.OrderIndex
+            })
+            .IsUnique()
+            .HasFilter("[IsDeleted] = 0");
+
             builder.HasQueryFilter(qo => !qo.IsDeleted);
         }
     }

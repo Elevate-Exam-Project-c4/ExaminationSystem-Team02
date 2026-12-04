@@ -644,6 +644,10 @@ namespace exam_system.Persistence.Migrations
 
                     b.HasIndex("OptionId", "IsDeleted");
 
+                    b.HasIndex("QuestionId", "OrderIndex")
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0");
+
                     b.ToTable("QuestionOptions", null, t =>
                         {
                             t.HasCheckConstraint("CK_QuestionOptions_OrderIndex", "[OrderIndex] >= 0");
