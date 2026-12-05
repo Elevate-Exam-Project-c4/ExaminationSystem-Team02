@@ -38,6 +38,11 @@ public sealed class GenericRepository<TEntity>
         return _entities;
     }
 
+    public IQueryable<TEntity> GetAllAsync()
+    {
+        return _entities;
+    }
+
     public async Task AddAsync(
         TEntity entity,
         CancellationToken cancellationToken = default)

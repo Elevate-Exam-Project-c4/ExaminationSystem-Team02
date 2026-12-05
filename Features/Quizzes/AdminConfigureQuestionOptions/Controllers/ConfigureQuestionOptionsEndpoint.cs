@@ -14,7 +14,7 @@ namespace exam_system.Features.Quizzes.AdminConfigureQuestionOptions.Controllers
     {
         private readonly IMediator _mediator;
 
-        public ConfigureQuestionOptionsEndpoint(IMediator mediator)
+        public ConfigureQuestionOptionsEndpoint(IMediator mediator) : base(mediator)
         {
             _mediator = mediator;
         }
