@@ -1,9 +1,12 @@
 using exam_system.Features.Quizzes.AdminCreateQuiz.Commands;
 using exam_system.Features.Quizzes.AdminCreateQuiz.Dtos;
+using exam_system.Features.Quizzes.AdminCreateQuiz.Orchestrators;
+using exam_system.Features.Quizzes.AdminCreateQuiz.ViewModels;
 using exam_system.Features.Quizzes.AdminGetQuizDetail.Queries;
 using exam_system.Features.Quizzes.AdminGetQuizDetail.ViewModels;
-using exam_system.Features.Quizzes.AdminUpdateQuiz.Commands;
 using exam_system.Features.Quizzes.AdminUpdateQuiz.Dtos;
+using exam_system.Features.Quizzes.AdminUpdateQuiz.Orchestrators;
+using exam_system.Features.Quizzes.AdminUpdateQuiz.ViewModels;
 using exam_system.Features.Shared.BaseController;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -20,11 +23,20 @@ namespace exam_system.Features.Quizzes.AdminCreateQuiz.Controllers
         [HttpPost]
         public async Task<ActionResult> Create(
         Guid diplomaId,
-        [FromBody] QuizSettingsRequestDto request,
+        [FromBody] QuizSettingsRequestViewModel request,
         CancellationToken cancellationToken = default)
         {
-            var command = new CreateQuizCommand(diplomaId, request);
-            var result = await Mediator.Send(command, cancellationToken);
+            var orchestrator = new CreateQuizOrchestrator(diplomaId, new QuizSettingsRequestDto
+            {
+                Title = request.Title,
+                Instructions = request.Instructions,
+                StartDate = request.StartDate,
+                EndDate = request.EndDate,
+                DurationMinutes = request.DurationMinutes,
+                PassScore = request.PassScore,
+                MaxAttempts = request.MaxAttempts
+            });
+            var result = await Mediator.Send(orchestrator, cancellationToken);
             return ProcessResponse(result);
         }
 
@@ -61,11 +73,20 @@ namespace exam_system.Features.Quizzes.AdminCreateQuiz.Controllers
         public async Task<ActionResult> Update(
             Guid diplomaId,
             Guid quizId,
-            [FromBody] UpdatedQuizSettingsRequestDto request,
+            [FromBody] UpdatedQuizSettingsRequestViewModel request,
             CancellationToken cancellationToken = default)
         {
-            var command = new UpdateQuizCommand(diplomaId, quizId, request);
-            var result = await Mediator.Send(command, cancellationToken);
+            var orchestrator = new UpdateQuizOrchestrator(diplomaId, quizId, new UpdatedQuizSettingsRequestDto
+            {
+                Title = request.Title,
+                Instructions = request.Instructions,
+                StartDate = request.StartDate,
+                EndDate = request.EndDate,
+                DurationMinutes = request.DurationMinutes,
+                PassScore = request.PassScore,
+                MaxAttempts = request.MaxAttempts
+            });
+            var result = await Mediator.Send(orchestrator, cancellationToken);
             return ProcessResponse(result);
         }
     }

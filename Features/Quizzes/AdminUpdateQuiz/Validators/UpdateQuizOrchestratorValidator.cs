@@ -1,14 +1,13 @@
-using exam_system.Features.Quizzes.AdminUpdateQuiz.Commands;
-using exam_system.Features.Quizzes.AdminUpdateQuiz.Dtos;
+using exam_system.Features.Quizzes.AdminUpdateQuiz.Orchestrators;
 using FluentValidation;
 
 namespace exam_system.Features.Quizzes.AdminUpdateQuiz.Validators;
 
-public sealed class UpdateQuizCommandValidator : AbstractValidator<UpdateQuizCommand>
+public sealed class UpdateQuizOrchestratorValidator : AbstractValidator<UpdateQuizOrchestrator>
 {
-    public UpdateQuizCommandValidator()
+    public UpdateQuizOrchestratorValidator()
     {
-        RuleFor(x => x.UpdatedQuizSettingsRequestDto)
+        RuleFor(x => x.Settings)
             .SetValidator(new UpdatedQuizSettingsRequestDtoValidator());
 
         RuleFor(x => x.DiplomaId)
