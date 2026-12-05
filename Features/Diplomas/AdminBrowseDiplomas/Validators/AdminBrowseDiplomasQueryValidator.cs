@@ -8,7 +8,7 @@ namespace exam_system.Features.Diplomas.AdminBrowseDiplomas.Validators
     {
         public AdminBrowseDiplomasQueryValidator()
         {
-            RuleFor(d=>d.PageIndex).GreaterThanOrEqualTo(1);
+            RuleFor(d=>d.PageIndex).InclusiveBetween(1,50);
 
             RuleFor(d => d.PageSize).InclusiveBetween(1, 50);
         }

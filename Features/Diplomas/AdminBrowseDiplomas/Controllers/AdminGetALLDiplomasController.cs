@@ -1,6 +1,7 @@
 ﻿using exam_system.Common.Enums.Quiz;
 using exam_system.Features.Diplomas.AdminBrowseDiplomas.Queries;
 using exam_system.Features.Diplomas.AdminBrowseDiplomas.ViewModels;
+using exam_system.Features.Shared.BaseController;
 using exam_system.Features.Shared.EndpointResponse;
 using exam_system.Features.Shared.Pagination;
 using MediatR;
@@ -12,8 +13,7 @@ namespace exam_system.Features.Diplomas.AdminBrowseDiplomas.Controllers
 {
     [Route("api/admin/[controller]")]
     //[Authorize(Roles = "Admin")]
-    [ApiController]
-    public class AdminGetALLDiplomasController : ControllerBase
+    public class AdminGetALLDiplomasController : ParentController
     {
         private readonly IMediator _mediator;
 
@@ -23,8 +23,9 @@ namespace exam_system.Features.Diplomas.AdminBrowseDiplomas.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<EndpointResponse<PaginatedResult<AdminBrowseDiplomasVM>>>> GetAllDiplomas([FromQuery]AdminBrowseDiplomasQuery query,CancellationToken cancellationToken)
+        public async Task<ActionResult<EndpointResponse<PaginatedResult<AdminBrowseDiplomasVM>>>> GetAllDiplomas([FromQuery]AdminBrowseDiplomasRequestVM model ,CancellationToken cancellationToken)
         {
+            var query = new AdminBrowseDiplomasQuery(model.PageIndex, model.PageSize);
             var result = await _mediator.Send(query,cancellationToken);
 
             var response = ResultMapper.Map(result, data => new PaginatedResult<AdminBrowseDiplomasVM>
