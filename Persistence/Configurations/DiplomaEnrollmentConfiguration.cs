@@ -34,7 +34,8 @@ internal class DiplomaEnrollmentConfiguration : IEntityTypeConfiguration<Diploma
             e.StudentId,
             e.DiplomaId
         })
-        .IsUnique();
+        .IsUnique()
+        .HasFilter("[IsDeleted] = 0");
 
         builder.HasQueryFilter(e => !e.IsDeleted);
     }

@@ -3,6 +3,7 @@ using exam_system.Features.Shared.RequestResponseResult;
 using exam_system.Persistence.DataAccess;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using System.Data;
 
 namespace exam_system.Features.Diplomas.AdminDeleteDiploma.Commands
 {
@@ -25,42 +26,67 @@ namespace exam_system.Features.Diplomas.AdminDeleteDiploma.Commands
 
         public async Task<RequestResponse> Handle(DeleteDiplomaCommand command, CancellationToken cancellationToken) 
         {
-            var diploma = await _diplomaRepo.GetByIdAsync(command.Id, cancellationToken);
+            await _unitOfWork.BeginTransactionAsync(
+               IsolationLevel.Serializable,
+               cancellationToken);
 
-            if (diploma is null || diploma.IsDeleted)
+            try
             {
-                return RequestResponse.Fail(
-                    Error.NotFound(
-                        "Diploma.NotFound",
-                        "Diploma was not found."));
-            }
+                var diploma = await _diplomaRepo.GetByIdAsync(command.Id, cancellationToken);
 
-            var enrollments = await _diplomaEnrollmentsRepo
-                .GetAll()
-                .AnyAsync(
-                    e => e.DiplomaId == command.Id && !e.IsDeleted,
+                if (diploma is null || diploma.IsDeleted)
+                {
+                    await _unitOfWork.RollbackAsync(cancellationToken);
+
+                    return RequestResponse.Fail(
+                        Error.NotFound(
+                            "Diploma.NotFound",
+                            "Diploma was not found."));
+                }
+
+                var enrollments = await _diplomaEnrollmentsRepo.GetAll()
+                    .AnyAsync(e =>
+                     e.DiplomaId == command.Id &&
+                    !e.IsDeleted,
                     cancellationToken);
-            if (enrollments)
-            {
-                return RequestResponse.Fail(
-                    Error.Conflict(
-                        "Diploma.EnrolledStudents",
-                        "Diploma Can't be deleted, There are students enrolled in it"));
-            }
-            
-            diploma.IsDeleted = true;
-            diploma.DeletedAt = DateTime.UtcNow;
 
-            var result = await _unitOfWork.CompleteAsync();
+                if (enrollments)
+                {
+                    await _unitOfWork.RollbackAsync(cancellationToken);
 
-            if (result == 0)
-            {
-                return RequestResponse.Fail(
-                    Error.Unexpected(
-                        "Diploma.DeletetionFailure",
-                        "Diploma can't be deleted"));
+                    return RequestResponse.Fail(
+                        Error.Conflict(
+                            "Diploma.EnrolledStudents",
+                            "Diploma Can't be deleted, There are students enrolled in it"));
+                }
+
+                diploma.IsDeleted = true;
+                diploma.DeletedAt = DateTime.UtcNow;
+
+                var result = await _unitOfWork.CompleteAsync();
+
+
+                if (result == 0)
+                {
+                    await _unitOfWork.RollbackAsync(cancellationToken);
+
+                    return RequestResponse.Fail(
+                        Error.Unexpected(
+                            "Diploma.DeletetionFailure",
+                            "Diploma can't be deleted"));
+                }
+
+                await _unitOfWork.CommitAsync(cancellationToken);
+
+
+                return RequestResponse.Ok();
             }
-            return RequestResponse.Ok();
+            catch
+            {
+                await _unitOfWork.RollbackAsync(cancellationToken);
+                throw;
+            }
+           
         }
     }
 }
