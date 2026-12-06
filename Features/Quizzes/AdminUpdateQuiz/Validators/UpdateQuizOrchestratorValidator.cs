@@ -1,15 +1,14 @@
 using exam_system.Features.Quizzes.AdminUpdateQuiz.Orchestrators;
+using exam_system.Features.Quizzes.Shared.Validators;
 using FluentValidation;
 
 namespace exam_system.Features.Quizzes.AdminUpdateQuiz.Validators;
 
-public sealed class UpdateQuizOrchestratorValidator : AbstractValidator<UpdateQuizOrchestrator>
+public sealed class UpdateQuizOrchestratorValidator
+    : QuizSettingsValidator<UpdateQuizOrchestrator>
 {
     public UpdateQuizOrchestratorValidator()
     {
-        RuleFor(x => x.Settings)
-            .SetValidator(new UpdatedQuizSettingsRequestDtoValidator());
-
         RuleFor(x => x.DiplomaId)
             .NotEmpty()
             .WithErrorCode("Diploma.InvalidId")

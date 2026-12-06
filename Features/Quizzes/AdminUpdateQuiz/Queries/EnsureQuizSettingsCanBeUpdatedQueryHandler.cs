@@ -35,13 +35,14 @@ public sealed class EnsureQuizSettingsCanBeUpdatedQueryHandler(
                 Error.NotFound("Quiz.NotFound", "Quiz was not found."));
         }
 
-        var settings = request.Settings;
+        var startUtc = request.StartDate.ToUniversalTime();
+        var endUtc = request.EndDate.ToUniversalTime();
         var lockedSettingsChanged =
-            quiz.StartDate != settings.StartDate ||
-            quiz.EndDate != settings.EndDate ||
-            quiz.DurationMinutes != settings.DurationMinutes ||
-            quiz.PassScore != settings.PassScore ||
-            quiz.MaxAttempts != settings.MaxAttempts;
+            quiz.StartDate != startUtc ||
+            quiz.EndDate != endUtc ||
+            quiz.DurationMinutes != request.DurationMinutes ||
+            quiz.PassScore != request.PassScore ||
+            quiz.MaxAttempts != request.MaxAttempts;
 
         if (quiz.HasAttempts && lockedSettingsChanged)
         {

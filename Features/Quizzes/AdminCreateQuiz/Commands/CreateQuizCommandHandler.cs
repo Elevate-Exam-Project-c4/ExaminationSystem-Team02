@@ -15,17 +15,18 @@ public sealed class CreateQuizCommandHandler(
         CreateQuizCommand request,
         CancellationToken cancellationToken)
     {
-        var settings = request.Settings;
+        var startUtc = request.StartDate.ToUniversalTime();
+        var endUtc = request.EndDate.ToUniversalTime();
         var quiz = new Quiz
         {
             DiplomaId = request.DiplomaId,
-            Title = settings.Title.Trim(),
-            Instructions = settings.Instructions,
-            StartDate = settings.StartDate,
-            EndDate = settings.EndDate,
-            DurationMinutes = settings.DurationMinutes,
-            PassScore = settings.PassScore,
-            MaxAttempts = settings.MaxAttempts,
+            Title = request.Title.Trim(),
+            Instructions = request.Instructions,
+            StartDate = startUtc,
+            EndDate = endUtc,
+            DurationMinutes = request.DurationMinutes,
+            PassScore = request.PassScore,
+            MaxAttempts = request.MaxAttempts,
             Status = QuizStatus.Draft
         };
 

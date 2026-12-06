@@ -20,20 +20,35 @@ public sealed class UpdateQuizOrchestratorHandler(IMediator mediator)
             return quizResult.Errors.ToArray();
 
         var settingsResult = await mediator.Send(
-            new EnsureQuizSettingsCanBeUpdatedQuery(request.QuizId, request.Settings),
+            new EnsureQuizSettingsCanBeUpdatedQuery(
+                request.QuizId,
+                request.StartDate,
+                request.EndDate,
+                request.DurationMinutes,
+                request.PassScore,
+                request.MaxAttempts),
             cancellationToken);
         if (!settingsResult.Success)
             return settingsResult.Errors.ToArray();
 
         var titleResult = await mediator.Send(
             new EnsureQuizTitleIsAvailableForUpdateQuery(
-                request.DiplomaId, request.QuizId, request.Settings.Title),
+                request.DiplomaId, request.QuizId, request.Title),
             cancellationToken);
         if (!titleResult.Success)
             return titleResult.Errors.ToArray();
 
         return await mediator.Send(
-            new UpdateQuizCommand(request.DiplomaId, request.QuizId, request.Settings),
+            new UpdateQuizCommand(
+                request.DiplomaId,
+                request.QuizId,
+                request.Title,
+                request.Instructions,
+                request.StartDate,
+                request.EndDate,
+                request.DurationMinutes,
+                request.PassScore,
+                request.MaxAttempts),
             cancellationToken);
     }
 }

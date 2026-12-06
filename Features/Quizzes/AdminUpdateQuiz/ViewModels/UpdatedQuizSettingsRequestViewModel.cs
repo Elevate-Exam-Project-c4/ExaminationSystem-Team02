@@ -7,6 +7,6 @@ public sealed class UpdatedQuizSettingsRequestViewModel
     public DateTimeOffset StartDate { get; init; }
     public DateTimeOffset EndDate { get; init; }
     public int DurationMinutes { get; init; }
-    public int PassScore { get; init; } = 60;
+    public decimal PassScore { get; init; } = 60m;
     public int? MaxAttempts { get; init; }
 }

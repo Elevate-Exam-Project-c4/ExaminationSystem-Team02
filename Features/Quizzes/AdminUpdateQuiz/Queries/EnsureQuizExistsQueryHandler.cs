@@ -13,10 +13,11 @@ public sealed class EnsureQuizExistsQueryHandler(IGenericRepository<Quiz> quizRe
         EnsureQuizExistsQuery request,
         CancellationToken cancellationToken)
     {
-        var exists = await quizRepository.GetAllAsync()
+        var exists = await quizRepository.GetAll()
             .AnyAsync(q => q.Id == request.QuizId
                 && q.DiplomaId == request.DiplomaId
-                && !q.IsDeleted,
+                && !q.IsDeleted
+                && !q.Diploma.IsDeleted,
                 cancellationToken);
 
         return exists

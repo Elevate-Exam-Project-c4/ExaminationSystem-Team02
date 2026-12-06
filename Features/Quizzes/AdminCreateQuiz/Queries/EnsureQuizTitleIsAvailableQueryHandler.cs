@@ -15,7 +15,7 @@ public sealed class EnsureQuizTitleIsAvailableQueryHandler(
         CancellationToken cancellationToken)
     {
         var title = request.Title.Trim();
-        var exists = await quizRepository.GetAllAsync()
+        var exists = await quizRepository.GetAll()
             .AnyAsync(q => q.DiplomaId == request.DiplomaId
                 && q.Title.ToLower() == title.ToLower()
                 && !q.IsDeleted,
