@@ -13,7 +13,7 @@ namespace exam_system.Features.Quizzes.AdminManageOptions.Controllers
     {
         private readonly IMediator _mediator;
 
-        public UpdateOptionEndpoint(IMediator mediator)
+        public UpdateOptionEndpoint(IMediator mediator) : base(mediator)
         {
             _mediator = mediator;
         }
