@@ -61,7 +61,7 @@ namespace exam_system.Features.Diplomas.EnrollDiploma.Commands
                 {
                     await _unitOfWork.RollbackAsync(cancellationToken);
 
-                    return RequestResponse.Fail(Error.Validation("Diploma.NoPuplishedQuizes", "Diploma has no Puplished Quizes"));
+                    return RequestResponse.Fail(Error.NotFound("Diploma.NotFound", "Diploma was not found"));
                 }
                     
 

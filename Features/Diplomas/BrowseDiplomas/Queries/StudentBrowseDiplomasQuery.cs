@@ -33,17 +33,6 @@ namespace exam_system.Features.Diplomas.BrowseDiplomas.Queries
 
         public async Task<RequestResponse<PaginatedResult<StudentBrowseDiplomasDto>>> Handle(StudentBrowseDiplomasQuery query, CancellationToken cancellationToken)
         {
-            var student = await _usersRepo.FindByIdAsync(query.StudentId.ToString());
-
-            if (student == null||student.UserType==UserTypes.Student)
-            { 
-                return RequestResponse<PaginatedResult<StudentBrowseDiplomasDto>>.Fail(Error
-                    .NotFound(
-                    "StudentId.NotFound", "Student Id is not found..."
-                    ));
-            }
-
-
             var enrollments = _enrollmentsRepo.GetAll().Where(e => e.StudentId == query.StudentId&&!e.IsDeleted);
 
             var studentAttemptes = _quizAttemptsRepo.GetAll().Where(qa => qa.StudentId == query.StudentId
@@ -56,7 +45,8 @@ namespace exam_system.Features.Diplomas.BrowseDiplomas.Queries
                      d.Quizzes.Any(q =>
                      q.Status == QuizStatus.Published &&
                     !q.IsDeleted));
-            
+
+
             var diplomas = await validDiplomas
                 .OrderBy(d=>d.Id)
                 .Skip((query.PageIndex-1)*query.PageSize)
@@ -67,9 +57,10 @@ namespace exam_system.Features.Diplomas.BrowseDiplomas.Queries
                 DiplomaTitle = d.Title,
                 DiplomaDescription = d.Description,
                 IsEnrolled = enrollments.Any(e=>e.DiplomaId==d.Id),
-                AttemptedQuizzesCount =d.Quizzes.Count(q=>q.Status == QuizStatus.Published&&studentAttemptes.Any(qa=>qa.QuizId==q.Id)),
-                PassedQuizzesCount = d.Quizzes.Count(q => q.Status == QuizStatus.Published && studentAttemptes.Any(qa => qa.QuizId == q.Id&&qa.Passed==true)),
-            }).ToListAsync(cancellationToken);
+                PublishedQuizesCount = d.Quizzes.Count(q => q.Status == QuizStatus.Published && !q.IsDeleted),
+                AttemptedQuizzesCount =d.Quizzes.Count(q=>q.Status == QuizStatus.Published&&studentAttemptes.Any(qa=>qa.QuizId==q.Id) && !q.IsDeleted),
+                PassedQuizzesCount = d.Quizzes.Count(q => q.Status == QuizStatus.Published && !q.IsDeleted && studentAttemptes.Any(qa => qa.QuizId == q.Id&&qa.Passed==true))
+                }).ToListAsync(cancellationToken);
 
 
             var paginatedResult = new PaginatedResult<StudentBrowseDiplomasDto>
