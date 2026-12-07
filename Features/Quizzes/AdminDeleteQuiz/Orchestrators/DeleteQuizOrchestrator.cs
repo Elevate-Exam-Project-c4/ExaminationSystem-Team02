@@ -1,6 +1,7 @@
 ﻿
 using exam_system.Common.Enums.Quiz;
 using exam_system.Common.Messaging;
+using exam_system.Features.Quizzes.AdminConfigureQuizQuestions.Commands;
 using exam_system.Features.Quizzes.AdminDeleteQuiz.Commands;
 using exam_system.Features.Quizzes.AdminDeleteQuiz.Queries;
 using exam_system.Features.Shared.RequestResponseResult;
@@ -44,8 +45,14 @@ namespace exam_system.Features.Quizzes.AdminDeleteQuiz.Orchestrators
             // TODO: Dependency on EXAM-17:
             // Check whether the quiz has any active attempts.
 
-            // TODO: Dependency on EXAM-31:
-            // Detach quiz questions without deleting shared questions or history.
+            var detachResult = await _mediator.Send(
+             new ConfigureQuizQuestionsCommand(
+                 request.QuizId,
+                 new Dictionary<Guid, int>()),
+             cancellationToken);
+
+            if (!detachResult.Success)
+                return detachResult.Errors.ToArray();
 
             return await _mediator.Send(
                 new DeleteQuizCommand(request.QuizId),
