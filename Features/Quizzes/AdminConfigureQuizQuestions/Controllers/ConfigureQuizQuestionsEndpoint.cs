@@ -1,4 +1,4 @@
-﻿using exam_system.Features.Quizzes.AdminConfigureQuizQuestions.DTOs;
+using exam_system.Features.Quizzes.AdminConfigureQuizQuestions.DTOs;
 using exam_system.Features.Quizzes.AdminConfigureQuizQuestions.Orchestrators;
 using exam_system.Features.Quizzes.AdminConfigureQuizQuestions.ViewModels;
 using exam_system.Features.Shared.BaseController;
@@ -13,7 +13,7 @@ namespace exam_system.Features.Quizzes.AdminConfigureQuizQuestions.Controllers
     {
         private readonly IMediator _mediator;
 
-        public ConfigureQuizQuestionsEndpoint(IMediator mediator)
+        public ConfigureQuizQuestionsEndpoint(IMediator mediator) : base(mediator)
         {
             _mediator = mediator;
         }

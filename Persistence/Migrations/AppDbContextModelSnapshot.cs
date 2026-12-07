@@ -716,8 +716,8 @@ namespace exam_system.Persistence.Migrations
                     b.Property<int>("DurationMinutes")
                         .HasColumnType("int");
 
-                    b.Property<DateTime>("EndDate")
-                        .HasColumnType("datetime2");
+                    b.Property<DateTimeOffset>("EndDate")
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<string>("Instructions")
                         .HasMaxLength(2000)
@@ -740,8 +740,8 @@ namespace exam_system.Persistence.Migrations
                     b.Property<DateTime?>("PublishedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateTime>("StartDate")
-                        .HasColumnType("datetime2");
+                    b.Property<DateTimeOffset>("StartDate")
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -1053,7 +1053,7 @@ namespace exam_system.Persistence.Migrations
                         .IsRequired();
 
                     b.HasOne("exam_system.Domain.Entities.Quizzes.Quiz", "Quiz")
-                        .WithMany()
+                        .WithMany("QuizQuestions")
                         .HasForeignKey("QuizId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -1129,6 +1129,8 @@ namespace exam_system.Persistence.Migrations
             modelBuilder.Entity("exam_system.Domain.Entities.Quizzes.Quiz", b =>
                 {
                     b.Navigation("QuizAttempts");
+
+                    b.Navigation("QuizQuestions");
                 });
 
             modelBuilder.Entity("exam_system.Domain.Entities.Quizzes.QuizAttempt", b =>

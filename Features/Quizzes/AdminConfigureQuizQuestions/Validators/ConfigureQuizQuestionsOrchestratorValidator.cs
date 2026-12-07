@@ -1,4 +1,4 @@
-﻿using exam_system.Features.Quizzes.AdminConfigureQuizQuestions.Orchestrators;
+using exam_system.Features.Quizzes.AdminConfigureQuizQuestions.Orchestrators;
 using FluentValidation;
 
 namespace exam_system.Features.Quizzes.AdminConfigureQuizQuestions.Validators
@@ -21,11 +21,11 @@ namespace exam_system.Features.Quizzes.AdminConfigureQuizQuestions.Validators
                     .NotNull()
                     .ChildRules(question =>
                     {
-                        question.RuleFor(x => x.QuestionId)
+                        question.RuleFor(x => x!.QuestionId)
                             .NotEmpty()
                             .WithMessage("Question ID is required.");
 
-                        question.RuleFor(x => x.OrderIndex)
+                        question.RuleFor(x => x!.OrderIndex)
                             .GreaterThanOrEqualTo(0)
                             .WithMessage(
                                 "Order index cannot be negative.");
@@ -34,7 +34,7 @@ namespace exam_system.Features.Quizzes.AdminConfigureQuizQuestions.Validators
                 RuleFor(x => x.Questions!)
                     .Must(questions =>
                         questions.Any(q => q is null) ||
-                        questions.Select(q => q.QuestionId)
+                        questions.Select(q => q!.QuestionId)
                             .Distinct().Count() == questions.Count)
                     .WithMessage(
                         "Duplicate question IDs are not allowed.");
@@ -42,7 +42,7 @@ namespace exam_system.Features.Quizzes.AdminConfigureQuizQuestions.Validators
                 RuleFor(x => x.Questions!)
                     .Must(questions =>
                         questions.Any(q => q is null) ||
-                        questions.Select(q => q.OrderIndex)
+                        questions.Select(q => q!.OrderIndex)
                             .Distinct().Count() == questions.Count)
                     .WithMessage(
                         "Duplicate order positions are not allowed.");
