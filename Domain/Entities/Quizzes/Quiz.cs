@@ -1,11 +1,10 @@
 ﻿using exam_system.Common.Enums.Quiz;
 using exam_system.Domain.Common;
 using exam_system.Domain.Entities.Diplomas;
-using exam_system.Domain.Interfaces;
 
 namespace exam_system.Domain.Entities.Quizzes
 {
-    public class Quiz : BaseEntity, ISoftDeletable
+    public class Quiz : BaseEntity
     {
         public string Title { get; set; } = default!;
 

@@ -2,11 +2,10 @@
 using exam_system.Domain.Common;
 using exam_system.Domain.Entities.Attempts;
 using exam_system.Domain.Entities.Identity;
-using exam_system.Domain.Interfaces;
 
 namespace exam_system.Domain.Entities.Quizzes
 {
-    public class QuizAttempt : BaseEntity, ISoftDeletable
+    public class QuizAttempt : BaseEntity
     {
         public Guid QuizId { get; set; }
 

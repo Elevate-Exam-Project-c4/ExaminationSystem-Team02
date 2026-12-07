@@ -5,22 +5,24 @@ using MediatR;
 
 namespace exam_system.Features.Identity.Register.Orchestrators;
 
-public sealed record RegisterStudentWorkflow(string FullName, string Email, string Password)
+public sealed record RegisterStudentOuterOrchestrator(string FullName, string Email, string Password)
     : IRequest<RequestResponse>;
 
 
 // its responsible to send the verification email to the user after registration and persist the otp in the database
 // and out of the database transcation scope so if the eamil fail the student and otp still persisted in the database
-public sealed class RegisterStudentWorkflowHandler(
+public sealed class RegisterStudentOuterOrchestratorHandler(
     IMediator mediator)
-    : IRequestHandler<RegisterStudentWorkflow, RequestResponse>
+    : IRequestHandler<RegisterStudentOuterOrchestrator, RequestResponse>
 {
-    public async Task<RequestResponse> Handle(RegisterStudentWorkflow request, CancellationToken cancellationToken)
+    public async Task<RequestResponse> Handle(
+        RegisterStudentOuterOrchestrator request, 
+        CancellationToken cancellationToken)
     {
         string plainOtp = OtpGenerator.Generate();
 
         var orchestratorResult = await mediator.Send(
-            new RegisterStudentOrchestrator(
+            new RegisterStudentInnerOrchestrator(
                 request.FullName, 
                 request.Email, 
                 request.Password, 

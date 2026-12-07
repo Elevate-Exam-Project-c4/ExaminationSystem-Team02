@@ -31,6 +31,7 @@ public class TransactionBehavior<TRequest, TResponse> (IUnitOfWork uow, ITransac
 
                 return response;
             }
+            await uow.CompleteAsync(cancellationToken);
             await uow.CommitAsync(cancellationToken);
 
             return response;
