@@ -1,6 +1,5 @@
-using exam_system.Features.Quizzes.AdminPublishQuiz.Commands;
+using exam_system.Features.Quizzes.AdminPublishQuiz.Orchestrators;
 using exam_system.Features.Shared.BaseController;
-using exam_system.Features.Shared.RequestResponseResult;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -20,12 +19,12 @@ public sealed class PublishQuizEndpoint : ParentController
         Guid quizId,
         CancellationToken cancellationToken = default)
     {
-        var command = new PublishQuizCommand(quizId);
-        var result = await Mediator.Send(command, cancellationToken);
+        var reqeust = new PublishQuizOrchestrator(quizId);
+        var result = await Mediator.Send(reqeust, cancellationToken);
 
         if (!result.Success)
         {
-            return ProcessResponse((RequestResponse)result);
+            return ProcessResponse(result);
         }
 
         return ProcessResponse(result);

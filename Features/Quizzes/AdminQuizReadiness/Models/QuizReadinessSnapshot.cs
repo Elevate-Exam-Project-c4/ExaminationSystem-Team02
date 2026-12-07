@@ -1,5 +1,3 @@
-namespace exam_system.Features.Quizzes.AdminQuizReadiness.Models;
-
 public sealed record QuizReadinessSnapshot(
     Guid QuizId,
     DateTimeOffset? StartDate,
@@ -20,6 +18,7 @@ public sealed record QuizReadinessQuestionSnapshot(
 
 public sealed record QuizReadinessChoiceSnapshot(
     Guid ChoiceId,
+    int OrderIndex,
     bool LinkIsDeleted,
     bool ChoiceExists,
     bool ChoiceIsDeleted,

@@ -10,9 +10,13 @@
 
   <ItemGroup>
     <Compile Remove="Persistence\Interceptors\**" />
+    <Compile Remove="Persistence\SeedData\**" />
     <Content Remove="Persistence\Interceptors\**" />
+    <Content Remove="Persistence\SeedData\**" />
     <EmbeddedResource Remove="Persistence\Interceptors\**" />
+    <EmbeddedResource Remove="Persistence\SeedData\**" />
     <None Remove="Persistence\Interceptors\**" />
+    <None Remove="Persistence\SeedData\**" />
   </ItemGroup>
 
   <ItemGroup>
@@ -42,7 +46,6 @@
 
   <ItemGroup>
     <Folder Include="Features\Identity\OTP\Queries\" />
-    <Folder Include="Persistence\SeedData\" />
   </ItemGroup>
 
 </Project>
