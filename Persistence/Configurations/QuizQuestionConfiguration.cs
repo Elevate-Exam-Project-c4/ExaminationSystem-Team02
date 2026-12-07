@@ -29,9 +29,9 @@ namespace exam_system.Persistence.Configurations
                    .HasDefaultValue(false);
 
             builder.HasOne(qq => qq.Quiz)
-                   .WithMany()
-                   .HasForeignKey(qq => qq.QuizId)
-                   .OnDelete(DeleteBehavior.Restrict);
+                    .WithMany(q => q.QuizQuestions)
+                    .HasForeignKey(qq => qq.QuizId)
+                    .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(qq => qq.Question)
                    .WithMany(q => q.QuizQuestions)
