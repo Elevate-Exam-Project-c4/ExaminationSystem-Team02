@@ -1,10 +1,10 @@
 using exam_system.Common.Abstractions;
 using exam_system.Common.Behaviors;
 using exam_system.Common.Extensions;
+using exam_system.Features.Quizzes.AdminQuizReadiness.Services;
 using exam_system.Infrastructure.Email;
 using exam_system.Infrastructure.Security;
 using exam_system.Persistence;
-using exam_system.Features.Quizzes.AdminQuizReadiness.Services;
 using FluentValidation;
 using MediatR;
 using System.Reflection;

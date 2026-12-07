@@ -8,7 +8,7 @@ using exam_system.Persistence.Context;
 
 #nullable disable
 
-namespace exam_system.Migrations
+namespace exam_system.Persistence.Migrations
 {
     [DbContext(typeof(AppDbContext))]
     partial class AppDbContextModelSnapshot : ModelSnapshot
@@ -644,6 +644,10 @@ namespace exam_system.Migrations
 
                     b.HasIndex("OptionId", "IsDeleted");
 
+                    b.HasIndex("QuestionId", "OrderIndex")
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0");
+
                     b.ToTable("QuestionOptions", null, t =>
                         {
                             t.HasCheckConstraint("CK_QuestionOptions_OrderIndex", "[OrderIndex] >= 0");
@@ -712,8 +716,8 @@ namespace exam_system.Migrations
                     b.Property<int>("DurationMinutes")
                         .HasColumnType("int");
 
-                    b.Property<DateTime>("EndDate")
-                        .HasColumnType("datetime2");
+                    b.Property<DateTimeOffset>("EndDate")
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<string>("Instructions")
                         .HasMaxLength(2000)
@@ -736,8 +740,8 @@ namespace exam_system.Migrations
                     b.Property<DateTime?>("PublishedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateTime>("StartDate")
-                        .HasColumnType("datetime2");
+                    b.Property<DateTimeOffset>("StartDate")
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<string>("Status")
                         .IsRequired()
