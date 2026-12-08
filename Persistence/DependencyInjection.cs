@@ -63,6 +63,8 @@ public static class DependencyInjection
         services.AddSingleton<IJwtService, JwtService>();
         services.AddOptions<JwtOptions>()
             .BindConfiguration(JwtOptions.JwtSection)
+            .Validate(o => !string.IsNullOrWhiteSpace(o.Key) && Encoding.UTF8.GetByteCount(o.Key) >= 32,
+                "A JWT signing key of at least 32 UTF-8 bytes is required. Configure Jwt__Key securely.")
             .ValidateDataAnnotations()
             .ValidateOnStart();
         services
