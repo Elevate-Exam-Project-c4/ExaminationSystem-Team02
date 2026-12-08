@@ -19,11 +19,8 @@ public sealed class LoginCommandHandler(
     public async Task<RequestResponse<ApplicationUserDto>> Handle(LoginCommand request, CancellationToken cancellationToken)
     {
         var user = await userManager.FindByEmailAsync(request.Email);
-        if(user is null)
+        if(user is null || await userManager.IsLockedOutAsync(user))
             return LoginErrors.InvalidEmailOrPassword;
-
-        if(await userManager.IsLockedOutAsync(user))
-            return LoginErrors.LockedoutAccount;
 
 
         var correctPassword = await userManager.CheckPasswordAsync(user, request.Password);
@@ -36,7 +33,7 @@ public sealed class LoginCommandHandler(
                     .FirstOrDefault()!;
             return LoginErrors.InvalidEmailOrPassword;
         }
-
+        
         // only active and email-verified account log in
         if(user.Status != AccountStatus.Active || !user.EmailConfirmed)
             return LoginErrors.InactiveAccount;

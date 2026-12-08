@@ -36,8 +36,8 @@ public sealed class LoginOrchestratorHandler(
 
         var loginDto = new LoginResponseDto(
             user.Id,
-            user.FullName,
             user.Email,
+            user.FullName,
             user.Role,
             accessTokenTuble.token,
             accessTokenTuble.expiresAt,
