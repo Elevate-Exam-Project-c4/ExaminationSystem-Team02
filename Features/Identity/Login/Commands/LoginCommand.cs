@@ -3,10 +3,8 @@ using exam_system.Common.Messaging;
 using exam_system.Domain.Entities.Identity;
 using exam_system.Features.Identity.Login.DTOs;
 using exam_system.Features.Identity.Login.Errors;
-using exam_system.Features.Identity.Login.Options;
 using exam_system.Features.Shared.RequestResponseResult;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.Options;
 
 namespace exam_system.Features.Identity.Login.Commands;
 
@@ -15,11 +13,9 @@ public sealed record LoginCommand(string Email, string Password)
 
 
 public sealed class LoginCommandHandler(
-    UserManager<ApplicationUser> userManager,
-    IOptions<LoginOptions> loginOptions)
+    UserManager<ApplicationUser> userManager)
 : ICommandHandler<LoginCommand, RequestResponse<ApplicationUserDto>>
 {
-    private readonly LoginOptions _loginSettings = loginOptions.Value;
     public async Task<RequestResponse<ApplicationUserDto>> Handle(LoginCommand request, CancellationToken cancellationToken)
     {
         var user = await userManager.FindByEmailAsync(request.Email);
@@ -35,7 +31,9 @@ public sealed class LoginCommandHandler(
         {
             var result = await userManager.AccessFailedAsync(user);
             if (!result.Succeeded)
-                return result.Errors.Select(error => new Error(error.Code, error.Description, ErrorType.Failure)).FirstOrDefault()!;
+                return result.Errors
+                    .Select(error => new Error(error.Code, error.Description, ErrorType.Failure))
+                    .FirstOrDefault()!;
             return LoginErrors.InvalidEmailOrPassword;
         }
 
