@@ -1,13 +1,14 @@
-﻿using exam_system.Domain.Entities.Quizzes;
+﻿using exam_system.Common.Messaging;
+using exam_system.Domain.Entities.Quizzes;
 using exam_system.Features.Quizzes.AdminCreateQuiz.Dtos;
 using exam_system.Features.Shared.RequestResponseResult;
 using exam_system.Persistence.DataAccess;
-using MediatR;
 using Microsoft.EntityFrameworkCore;
 
 namespace exam_system.Features.Quizzes.AdminGetQuizDetail.Queries
 {
-    public sealed class GetQuizSettingsQueryHandler : IRequestHandler<GetQuizSettingsQuery, RequestResponse<QuizSettingsResponseDto?>>
+    public sealed class GetQuizSettingsQueryHandler :
+        IQueryHandler<GetQuizSettingsQuery, RequestResponse<QuizSettingsResponseDto?>>
     {
         private readonly IGenericRepository<Quiz> _quizRepository;
 

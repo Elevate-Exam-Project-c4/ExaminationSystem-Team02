@@ -1,5 +1,4 @@
 using exam_system.Features.Quizzes.AdminQuizReadiness.Dtos;
-using exam_system.Features.Quizzes.AdminQuizReadiness.Models;
 
 namespace exam_system.Features.Quizzes.AdminQuizReadiness.Services;
 
@@ -12,10 +11,14 @@ public sealed class QuizReadinessValidator
         ArgumentNullException.ThrowIfNull(snapshot);
 
         var checks = new List<ReadinessCheckDto>();
-        var activeQuestions = snapshot.Questions
-            .Where(question => !question.LinkIsDeleted
-                && question.QuestionExists
-                && !question.QuestionIsDeleted)
+
+        // Detached (soft-deleted) links are history only and must never affect readiness.
+        var currentLinks = snapshot.Questions
+            .Where(question => !question.LinkIsDeleted)
+            .ToList();
+
+        var activeQuestions = currentLinks
+            .Where(question => question.QuestionExists && !question.QuestionIsDeleted)
             .ToList();
 
         AddCheck(
@@ -39,8 +42,8 @@ public sealed class QuizReadinessValidator
         AddCheck(
             checks,
             "Quiz.MaxAttemptsPositive",
-            snapshot.MaxAttempts is >= 1,
-            "Quiz maximum attempts must be at least 1.");
+            snapshot.MaxAttempts is null or > 0,
+            "Maximum attempts must be positive or unlimited.");
 
         AddCheck(
             checks,
@@ -62,7 +65,19 @@ public sealed class QuizReadinessValidator
                 && snapshot.EndDate.Value > snapshot.StartDate.Value,
             "Quiz end date must be later than its start date.");
 
-        var duplicatePositions = activeQuestions
+        var duplicateQuestionIds = currentLinks
+            .GroupBy(question => question.QuestionId)
+            .Where(group => group.Count() > 1)
+            .Select(group => group.Key)
+            .ToArray();
+
+        AddCheck(
+            checks,
+            "Quiz.QuestionIdsUnique",
+            duplicateQuestionIds.Length == 0,
+            "Assigned question IDs must be distinct.");
+
+        var duplicatePositions = currentLinks
             .GroupBy(question => question.OrderIndex)
             .Where(group => group.Count() > 1)
             .Select(group => group.Key)
@@ -76,7 +91,7 @@ public sealed class QuizReadinessValidator
                 ? "Assigned question positions are unique."
                 : $"Assigned question positions must be unique. Duplicate positions: {string.Join(", ", duplicatePositions)}.");
 
-        foreach (var question in snapshot.Questions)
+        foreach (var question in currentLinks)
         {
             ValidateQuestion(question, checks);
         }
@@ -92,13 +107,6 @@ public sealed class QuizReadinessValidator
         QuizReadinessQuestionSnapshot question,
         ICollection<ReadinessCheckDto> checks)
     {
-        AddCheck(
-            checks,
-            "QuizQuestion.LinkActive",
-            !question.LinkIsDeleted,
-            "Assigned question link must not be deleted.",
-            question.QuestionId);
-
         AddCheck(
             checks,
             "QuizQuestion.QuestionActive",
@@ -123,20 +131,57 @@ public sealed class QuizReadinessValidator
             "Question position cannot be negative.",
             question.QuestionId);
 
-        var activeChoices = question.Choices
-            .Where(choice => !choice.LinkIsDeleted
-                && choice.ChoiceExists
-                && !choice.ChoiceIsDeleted)
+        // Only current (non-detached) option links count; detached ones are history.
+        var currentChoices = question.Choices
+            .Where(choice => !choice.LinkIsDeleted)
             .ToList();
+
+        var invalidTargetChoiceIds = currentChoices
+            .Where(choice => !choice.ChoiceExists || choice.ChoiceIsDeleted)
+            .Select(choice => choice.ChoiceId)
+            .ToArray();
+
+        AddCheck(
+            checks,
+            "Question.ChoiceTargetsActive",
+            invalidTargetChoiceIds.Length == 0,
+            "All assigned choices must exist and be active.",
+            question.QuestionId,
+            invalidTargetChoiceIds);
 
         AddCheck(
             checks,
             "Question.MinimumActiveChoices",
-            activeChoices.Count >= 2,
-            "Question must have at least two active choices.",
+            currentChoices.Count >= 2,
+            "Question must have at least two assigned choices.",
             question.QuestionId);
 
-        var duplicateChoiceIds = activeChoices
+        AddCheck(
+            checks,
+            "Question.ChoicePositionsNonNegative",
+            currentChoices.All(choice => choice.OrderIndex >= 0),
+            "Choice positions cannot be negative.",
+            question.QuestionId,
+            currentChoices
+                .Where(choice => choice.OrderIndex < 0)
+                .Select(choice => choice.ChoiceId)
+                .ToArray());
+
+        var duplicatePositionChoiceIds = currentChoices
+            .GroupBy(choice => choice.OrderIndex)
+            .Where(group => group.Count() > 1)
+            .SelectMany(group => group.Select(choice => choice.ChoiceId))
+            .ToArray();
+
+        AddCheck(
+            checks,
+            "Question.ChoicePositionsUnique",
+            duplicatePositionChoiceIds.Length == 0,
+            "Choice positions must be unique.",
+            question.QuestionId,
+            duplicatePositionChoiceIds);
+
+        var duplicateChoiceIds = currentChoices
             .GroupBy(choice => choice.ChoiceId)
             .Where(group => group.Count() > 1)
             .SelectMany(group => group.Select(choice => choice.ChoiceId))
@@ -151,7 +196,7 @@ public sealed class QuizReadinessValidator
             question.QuestionId,
             duplicateChoiceIds);
 
-        var blankChoiceIds = activeChoices
+        var blankChoiceIds = currentChoices
             .Where(choice => string.IsNullOrWhiteSpace(choice.Text))
             .Select(choice => choice.ChoiceId)
             .ToArray();
@@ -164,7 +209,7 @@ public sealed class QuizReadinessValidator
             question.QuestionId,
             blankChoiceIds);
 
-        var duplicateChoiceTextIds = activeChoices
+        var duplicateChoiceTextIds = currentChoices
             .Where(choice => !string.IsNullOrWhiteSpace(choice.Text))
             .GroupBy(choice => choice.Text!.Trim(), StringComparer.OrdinalIgnoreCase)
             .Where(group => group.Count() > 1)
@@ -180,8 +225,8 @@ public sealed class QuizReadinessValidator
             question.QuestionId,
             duplicateChoiceTextIds);
 
-        var correctChoiceCount = activeChoices.Count(choice => choice.IsCorrect);
-        var correctChoiceIds = activeChoices
+        var correctChoiceCount = currentChoices.Count(choice => choice.IsCorrect);
+        var correctChoiceIds = currentChoices
             .Where(choice => choice.IsCorrect)
             .Select(choice => choice.ChoiceId)
             .ToArray();

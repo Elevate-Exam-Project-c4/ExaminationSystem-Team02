@@ -1,4 +1,3 @@
-using exam_system.Features.Quizzes.AdminQuizReadiness.Models;
 using exam_system.Persistence.Context;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,7 +12,9 @@ public sealed class QuizReadinessSnapshotReader(AppDbContext dbContext)
         var quiz = await dbContext.Quizzes
             .AsNoTracking()
             .IgnoreQueryFilters()
-            .Where(item => item.Id == quizId && !item.IsDeleted)
+            .Where(item => item.Id == quizId &&
+            !item.IsDeleted &&
+            !item.Diploma.IsDeleted)
             .Select(item => new
             {
                 item.Id,
@@ -85,6 +86,7 @@ public sealed class QuizReadinessSnapshotReader(AppDbContext dbContext)
             {
                 choiceLink.QuestionId,
                 ChoiceId = choiceLink.OptionId,
+                choiceLink.OrderIndex,
                 choiceLink.IsDeleted,
                 choiceLink.IsCorrect,
                 ChoiceExists = option != null,
@@ -101,6 +103,7 @@ public sealed class QuizReadinessSnapshotReader(AppDbContext dbContext)
                 group => (IReadOnlyList<QuizReadinessChoiceSnapshot>)group
                     .Select(choice => new QuizReadinessChoiceSnapshot(
                         choice.ChoiceId,
+                        choice.OrderIndex,
                         choice.IsDeleted,
                         choice.ChoiceExists,
                         choice.ChoiceIsDeleted,

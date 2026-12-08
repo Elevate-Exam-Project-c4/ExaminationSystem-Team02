@@ -1,16 +1,16 @@
+using exam_system.Common.Messaging;
 using exam_system.Features.Quizzes.AdminQuizReadiness.Dtos;
 using exam_system.Features.Quizzes.AdminQuizReadiness.Services;
 using exam_system.Features.Shared.RequestResponseResult;
-using MediatR;
 
 namespace exam_system.Features.Quizzes.AdminQuizReadiness.Queries;
 
 public sealed class GetQuizReadinessQueryHandler(
     QuizReadinessSnapshotReader snapshotReader,
     QuizReadinessValidator readinessValidator)
-    : IRequestHandler<GetQuizReadinessQuery, RequestResponse<ReadinessResultDto?>>
+    : IQueryHandler<GetQuizReadinessQuery, RequestResponse<ReadinessResultDto>>
 {
-    public async Task<RequestResponse<ReadinessResultDto?>> Handle(
+    public async Task<RequestResponse<ReadinessResultDto>> Handle(
         GetQuizReadinessQuery request,
         CancellationToken cancellationToken)
     {
@@ -20,10 +20,11 @@ public sealed class GetQuizReadinessQueryHandler(
 
         if (snapshot is null)
         {
-            return RequestResponse<ReadinessResultDto?>.Ok(null);
+            return RequestResponse<ReadinessResultDto>.Fail(
+                Error.NotFound("Quiz.NotFound", "Quiz not found."));
         }
 
-        return RequestResponse<ReadinessResultDto?>.Ok(
+        return RequestResponse<ReadinessResultDto>.Ok(
             readinessValidator.Validate(snapshot));
     }
 }
