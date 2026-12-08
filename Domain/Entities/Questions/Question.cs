@@ -1,5 +1,4 @@
 ﻿using exam_system.Domain.Common;
-using exam_system.Domain.Interfaces;
 
 namespace exam_system.Domain.Entities.Questions
 {

@@ -1,10 +1,19 @@
+using exam_system.Common.Abstractions;
 using exam_system.Common.Constants;
 using exam_system.Domain.Entities.Identity;
+using exam_system.Features.Identity.Login.Options;
+using exam_system.Infrastructure.Jwt;
 using exam_system.Persistence.Context;
 using exam_system.Persistence.DataAccess;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.BearerToken;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 
 namespace exam_system.Persistence;
 
@@ -17,9 +26,17 @@ public static class DependencyInjection
         var connectionString = configuration.GetConnectionString("DefaultConnection");
         services.AddDbContext<AppDbContext>(options =>
             options.UseSqlServer(connectionString));
+        services.AddScoped<AppDbContextSeed>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
-        
+
+        // Login Options
+        services.AddOptions<LoginOptions>()
+            .BindConfiguration(LoginOptions.LoginSection)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        //Identity configuration
         services.AddIdentity<ApplicationUser, ApplicationRole>(options =>
         {
             options.Password.RequiredLength = WebApplicationConstants.PasswordMinimumLength;
@@ -34,9 +51,49 @@ public static class DependencyInjection
             .AddUserStore<UserStore<ApplicationUser, ApplicationRole, AppDbContext, Guid>>()
             .AddRoleStore<RoleStore<ApplicationRole, AppDbContext, Guid>>();
 
-        services.AddScoped<AppDbContextSeed>();
+        services.AddOptions<LockoutOptions>()
+            .Configure<IOptions<LoginOptions>>((options, LoginOptions) =>
+            {
+                var login = LoginOptions.Value;
+                options.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(login.LockedoutDurationInMinutes);
+                options.MaxFailedAccessAttempts = login.MaxFailedLoginAttempts;
+            });
 
+        // Jwt configuration
+        services.AddSingleton<IJwtService, JwtService>();
+        services.AddOptions<JwtOptions>()
+            .BindConfiguration(JwtOptions.JwtSection)
+            .Validate(o => !string.IsNullOrWhiteSpace(o.Key) && Encoding.UTF8.GetByteCount(o.Key) >= 32,
+                "A JWT signing key of at least 32 UTF-8 bytes is required. Configure Jwt__Key securely.")
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+        services
+            .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+            .AddJwtBearer();
 
+        services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
+            .Configure<IOptions<JwtOptions>>((options, jwtOptions) =>
+            {
+                var jwt = jwtOptions.Value;
+                options.MapInboundClaims = false;
+                options.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuer = true,
+                    ValidateAudience = true,
+                    ValidateLifetime = true,
+                    ValidateIssuerSigningKey = true,
+
+                    ValidIssuer = jwt.Issuer,
+                    ValidAudience = jwt.Audience,
+
+                    IssuerSigningKey = new SymmetricSecurityKey(
+                        Encoding.UTF8.GetBytes(jwt.Key)),
+
+                    RoleClaimType = "role"
+                };
+            });
+
+        
         return services;
     }
 }
