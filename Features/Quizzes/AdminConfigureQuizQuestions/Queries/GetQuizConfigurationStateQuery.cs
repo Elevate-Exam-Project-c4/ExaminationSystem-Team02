@@ -25,22 +25,19 @@ namespace exam_system.Features.Quizzes.AdminConfigureQuizQuestions.Queries
             // including soft-deleted attempts.
             // The active quiz filter is explicitly reapplied.
 
-            var quiz = await _repository.GetAllAsync()
+            var quiz = await _repository.GetAll()
                 .IgnoreQueryFilters()
                 .AsNoTracking()
-                .Where(q => q.Id == request.QuizId &&
-                            !q.IsDeleted)
+                .Where(q => q.Id == request.QuizId && !q.IsDeleted && !q.Diploma.IsDeleted)
                 .Select(q => new QuizConfigurationStateDto(
                     q.Id,
                     q.Status,
                     q.QuizAttempts.Any()
-                ))
-                .SingleOrDefaultAsync(cancellationToken);
+                )).SingleOrDefaultAsync(cancellationToken);
 
             if (quiz is null)
             {
-                return RequestResponse<QuizConfigurationStateDto>.Fail(
-                    Error.NotFound("Quiz.NotFound","Quiz was not found."));
+                return RequestResponse<QuizConfigurationStateDto>.Fail(Error.NotFound("Quiz.NotFound","Quiz was not found."));
             }
 
             return RequestResponse<QuizConfigurationStateDto>.Ok(quiz);
