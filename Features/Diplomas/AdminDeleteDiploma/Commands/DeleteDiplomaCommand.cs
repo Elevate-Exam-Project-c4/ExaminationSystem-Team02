@@ -35,8 +35,12 @@ namespace exam_system.Features.Diplomas.AdminDeleteDiploma.Commands
                         "Diploma was not found."));
             }
 
-            var enrollments = await _diplomaEnrollmentsRepo.GetAllAsync().AnyAsync(e=>e.DiplomaId==command.Id&&!e.IsDeleted);
-            if(enrollments)
+            var enrollments = await _diplomaEnrollmentsRepo
+                .GetAll()
+                .AnyAsync(
+                    e => e.DiplomaId == command.Id && !e.IsDeleted,
+                    cancellationToken);
+            if (enrollments)
             {
                 return RequestResponse.Fail(
                     Error.Conflict(

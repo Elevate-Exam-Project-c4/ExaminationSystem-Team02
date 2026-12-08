@@ -1,4 +1,4 @@
-﻿using exam_system.Features.Questions.GetQuestionDetails.DTOs;
+using exam_system.Features.Questions.GetQuestionDetails.DTOs;
 using exam_system.Features.Questions.GetQuestionDetails.Queries;
 using exam_system.Features.Questions.GetQuestionDetails.ViewModels;
 using exam_system.Features.Shared.BaseController;
@@ -14,7 +14,7 @@ namespace exam_system.Features.Questions.GetQuestionDetails.Controllers
     {
         private readonly IMediator _mediator;
 
-        public GetQuestionDetailsEndpoint(IMediator mediator)
+        public GetQuestionDetailsEndpoint(IMediator mediator) : base(mediator)
         {
             _mediator = mediator;
         }

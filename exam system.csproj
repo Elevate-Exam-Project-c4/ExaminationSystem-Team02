@@ -43,6 +43,7 @@
 
   <ItemGroup>
     <Folder Include="Features\Identity\OTP\Queries\" />
+    <Folder Include="Persistence\SeedData\" />
   </ItemGroup>
 
 </Project>

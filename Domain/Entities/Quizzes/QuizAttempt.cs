@@ -41,5 +41,6 @@ namespace exam_system.Domain.Entities.Quizzes
         { get; set; } = new HashSet<AttemptAnswer>();
         public ICollection<AttemptQuestion> AttemptQuestions
         { get; set; } = new HashSet<AttemptQuestion>();
+
     }
 }
