@@ -1,6 +1,7 @@
 ﻿using exam_system.Common.Enums.Quiz;
 using exam_system.Domain.Common;
 using exam_system.Domain.Entities.Diplomas;
+using exam_system.Domain.Entities.Questions;
 
 namespace exam_system.Domain.Entities.Quizzes
 {

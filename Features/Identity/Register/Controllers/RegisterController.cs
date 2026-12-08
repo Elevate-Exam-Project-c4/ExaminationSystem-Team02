@@ -9,13 +9,15 @@ using Microsoft.AspNetCore.RateLimiting;
 
 namespace exam_system.Features.Identity.Register.Controllers;
 
-public class RegisterController (ISender sender) : ParentController
+public class RegisterController(IMediator mediator) : ParentController(mediator)
 {
+    private readonly IMediator _mediator = mediator;
+
     [EnableRateLimiting(RateLimitPolicyNames.Auth)]
     [HttpPost]
     public async Task<ActionResult> Register(RegisterViewModel request, CancellationToken ct)
     {
-        var result = await sender.Send(new RegisterStudentOuterOrchestrator(
+        var result = await _mediator.Send(new RegisterStudentOuterOrchestrator(
             request.FullName,
             request.Email,
             request.Password), ct);
