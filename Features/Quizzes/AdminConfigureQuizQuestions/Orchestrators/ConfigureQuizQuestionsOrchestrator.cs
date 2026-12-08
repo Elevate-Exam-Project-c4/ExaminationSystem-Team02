@@ -1,4 +1,4 @@
-﻿using exam_system.Common.Enums.Quiz;
+using exam_system.Common.Enums.Quiz;
 using exam_system.Common.Messaging;
 using exam_system.Features.Quizzes.AdminConfigureQuizQuestions.Commands;
 using exam_system.Features.Quizzes.AdminConfigureQuizQuestions.DTOs;
@@ -8,7 +8,7 @@ using MediatR;
 
 namespace exam_system.Features.Quizzes.AdminConfigureQuizQuestions.Orchestrators
 {
-    public sealed record ConfigureQuizQuestionsOrchestrator(Guid QuizId, IReadOnlyList<ConfigureQuizQuestionItem>? Questions) : ITransaction<RequestResponse<ConfiguredQuizQuestionsDto>>;
+    public sealed record ConfigureQuizQuestionsOrchestrator(Guid QuizId, IReadOnlyList<ConfigureQuizQuestionItem?>? Questions) : ITransaction<RequestResponse<ConfiguredQuizQuestionsDto>>;
     public sealed record ConfigureQuizQuestionItem(Guid QuestionId,int OrderIndex);
     public sealed class ConfigureQuizQuestionsOrchestratorHandler
         : ITransactionHandler<ConfigureQuizQuestionsOrchestrator,RequestResponse<ConfiguredQuizQuestionsDto>>
