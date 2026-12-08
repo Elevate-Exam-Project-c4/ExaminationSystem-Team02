@@ -9,18 +9,28 @@ internal class ApplicationUserConfiguration : IEntityTypeConfiguration<Applicati
 {
     public void Configure(EntityTypeBuilder<ApplicationUser> builder)
     {
+        builder.Property(u => u.Email)
+            .IsRequired()
+            .HasMaxLength(256);
+
+        builder.Property(u => u.UserName)
+            .IsRequired()
+            .HasMaxLength(256);
+
         builder.Property(u => u.FullName)
-               .IsRequired()
-               .HasMaxLength(100);
+            .IsRequired()
+            .HasMaxLength(100);
 
         builder.Property(u => u.ImageUrl)
-               .HasMaxLength(500);
+            .HasMaxLength(500);
 
         builder.Property(u => u.UserType)
-               .HasConversion<string>();
+            .HasMaxLength(10)
+            .IsRequired()
+            .HasConversion<string>();
 
         builder.Property(u => u.CreatedAt)
-               .IsRequired();
+            .IsRequired();
 
         builder.Property(u => u.Status)
             .HasConversion<string>()
@@ -29,14 +39,14 @@ internal class ApplicationUserConfiguration : IEntityTypeConfiguration<Applicati
             .HasDefaultValue(AccountStatus.Pending);
 
         builder.HasMany(u => u.StudentDiplomaEnrollments)
-               .WithOne(e => e.Student)
-               .HasForeignKey(e => e.StudentId)
-               .OnDelete(DeleteBehavior.Restrict);
+            .WithOne(e => e.Student)
+            .HasForeignKey(e => e.StudentId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasMany(u => u.QuizAttempts)
-               .WithOne(a => a.Student)
-               .HasForeignKey(a => a.StudentId)
-               .OnDelete(DeleteBehavior.Restrict);
+            .WithOne(a => a.Student)
+            .HasForeignKey(a => a.StudentId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         // query filter
         builder.HasQueryFilter(u => !u.IsDeleted);
