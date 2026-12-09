@@ -31,7 +31,7 @@ internal class DiplomaConfiguration : IEntityTypeConfiguration<Diploma>
         builder.HasMany(d => d.StudentDiplomaEnrollments)
                .WithOne(e => e.Diploma)
                .HasForeignKey(e => e.DiplomaId)
-               .OnDelete(DeleteBehavior.Cascade);
+               .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasQueryFilter(d => !d.IsDeleted);
     }

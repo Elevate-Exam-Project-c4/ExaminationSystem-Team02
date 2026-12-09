@@ -348,7 +348,8 @@ namespace exam_system.Persistence.Migrations
                     b.HasIndex("DiplomaId");
 
                     b.HasIndex("StudentId", "DiplomaId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0");
 
                     b.ToTable("Enrollments", (string)null);
                 });
