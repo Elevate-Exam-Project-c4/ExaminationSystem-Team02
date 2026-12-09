@@ -12,9 +12,7 @@ public sealed record LoginOrchestrator(string Email, string Password)
     : ICommand<RequestResponse<LoginResponseDto>>;
 
 
-public sealed class LoginOrchestratorHandler(
-    IMediator mediator,
-    IJwtService jwtService)
+public sealed class LoginOrchestratorHandler( IMediator mediator)
 : ICommandHandler<LoginOrchestrator, RequestResponse<LoginResponseDto>>
 {
     public async Task<RequestResponse<LoginResponseDto>> Handle(
@@ -29,20 +27,26 @@ public sealed class LoginOrchestratorHandler(
 
         var user = loginResult.Data;
 
+        var recordSuccessSessionResult = await mediator.Send(new RecordSuccessfulLoginCommand(
+            user.Id,
+            user.Email,
+            user.Role), cancellationToken);
 
-        var accessTokenTuble = jwtService.GenerateAccessToken(user.Id, user.Email, user.Role.ToString());
-        var refreshTokenTuble = jwtService.GenerateRefreshToken();
+        if (!recordSuccessSessionResult.Success)
+            return recordSuccessSessionResult.Errors.ToArray();
 
+
+        var successfulLoginRecord = recordSuccessSessionResult.Data;
 
         var loginDto = new LoginResponseDto(
             user.Id,
-            user.FullName,
             user.Email,
+            user.FullName,
             user.Role,
-            accessTokenTuble.token,
-            accessTokenTuble.expiresAt,
-            refreshTokenTuble.value,
-            refreshTokenTuble.expiresAt);
+            successfulLoginRecord.AccessToken,
+            successfulLoginRecord.AccessTokenExpirationDate,
+            successfulLoginRecord.RefreshToken,
+            successfulLoginRecord.RefreshTokenExpirationDate);
 
         return loginDto;
     }

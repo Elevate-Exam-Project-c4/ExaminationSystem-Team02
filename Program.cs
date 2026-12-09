@@ -9,8 +9,8 @@ using exam_system.Features.Quizzes.AdminQuizReadiness.Services;
 using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.CookiePolicy;
-using Microsoft.AspNetCore.RateLimiting;
 using System.Reflection;
+using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -61,11 +61,17 @@ builder.Services.AddCookiePolicy(options =>
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-    options.AddSlidingWindowLimiter(RateLimitPolicyNames.Auth, opt =>
+
+    options.AddPolicy(RateLimitPolicyNames.Auth, context =>
     {
-        opt.PermitLimit = 5;
-        opt.Window = TimeSpan.FromMinutes(1);
-        opt.SegmentsPerWindow = 6;
+        return RateLimitPartition.GetSlidingWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new SlidingWindowRateLimiterOptions()
+            {
+                PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(1),
+                SegmentsPerWindow = 6
+            });
     });
 });
 
@@ -82,8 +88,8 @@ app.UseHttpsRedirection();
 app.UseCookiePolicy();
 app.UseRouting();
 
-app.UseAuthentication();
 app.UseRateLimiter();
+app.UseAuthentication();
 app.UseAuthorization();
 
 

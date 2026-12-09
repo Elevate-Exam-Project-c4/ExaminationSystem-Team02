@@ -13,6 +13,6 @@ public sealed class LoginCommandValidator : AbstractValidator<LoginCommand>
             .EmailAddress().WithMessage("Invalid email format.");
 
         RuleFor(x => x.Password)
-            .NotEmpty().WithMessage("Email is required.");
+            .NotEmpty().WithMessage("Password is required.");
     }
 }
