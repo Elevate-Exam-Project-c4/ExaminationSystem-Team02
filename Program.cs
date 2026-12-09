@@ -88,8 +88,8 @@ app.UseHttpsRedirection();
 app.UseCookiePolicy();
 app.UseRouting();
 
-app.UseAuthentication();
 app.UseRateLimiter();
+app.UseAuthentication();
 app.UseAuthorization();
 
 

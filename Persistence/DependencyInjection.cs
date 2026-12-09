@@ -46,17 +46,18 @@ public static class DependencyInjection
             options.User.RequireUniqueEmail = true;
             options.Password.RequireNonAlphanumeric = false;
             options.Password.RequiredUniqueChars = 1;
+            
         })
             .AddEntityFrameworkStores<AppDbContext>()
             .AddUserStore<UserStore<ApplicationUser, ApplicationRole, AppDbContext, Guid>>()
             .AddRoleStore<RoleStore<ApplicationRole, AppDbContext, Guid>>();
 
-        services.AddOptions<LockoutOptions>()
+        services.AddOptions<IdentityOptions>()
             .Configure<IOptions<LoginOptions>>((options, LoginOptions) =>
             {
                 var login = LoginOptions.Value;
-                options.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(login.LockedoutDurationInMinutes);
-                options.MaxFailedAccessAttempts = login.MaxFailedLoginAttempts;
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(login.LockedoutDurationInMinutes);
+                options.Lockout.MaxFailedAccessAttempts = login.MaxFailedLoginAttempts;
             });
 
         // Jwt configuration
@@ -89,6 +90,7 @@ public static class DependencyInjection
                     IssuerSigningKey = new SymmetricSecurityKey(
                         Encoding.UTF8.GetBytes(jwt.Key)),
 
+                    ClockSkew = TimeSpan.Zero,
                     RoleClaimType = "role"
                 };
             });

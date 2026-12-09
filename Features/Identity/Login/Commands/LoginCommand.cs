@@ -29,7 +29,7 @@ public sealed class LoginCommandHandler(
             var result = await userManager.AccessFailedAsync(user);
             if (!result.Succeeded)
                 return result.Errors
-                    .Select(error => new Error(error.Code, error.Description, ErrorType.Failure))
+                    .Select(error => Error.Unexpected(error.Code, error.Description))
                     .FirstOrDefault()!;
             return LoginErrors.InvalidEmailOrPassword;
         }
@@ -38,10 +38,6 @@ public sealed class LoginCommandHandler(
         if(user.Status != AccountStatus.Active || !user.EmailConfirmed)
             return LoginErrors.InactiveAccount;
 
-        if (user.AccessFailedCount > 0)
-            user.AccessFailedCount = 0;
-
-        user.LastActivityAt = DateTime.UtcNow;
         return new ApplicationUserDto(
             user.Id,
             user.Email!,
