@@ -23,11 +23,12 @@ public sealed class RecordSuccessfullLoginCommandHandler(
         RecordSuccessfulLoginCommand request,
         CancellationToken cancellationToken)
     {
-        var accessTokenTuble = jwtService.GenerateAccessToken(request.Id, request.Email, request.Role.ToString());
-        var refreshTokenTuble = jwtService.GenerateRefreshToken();
-
         var user = await userManager.FindByIdAsync(request.Id.ToString());
-        if (user is not null && user.AccessFailedCount > 0)
+        if (user is null)
+            return Error.NotFound("User.NotFound", "user is not found.");
+
+
+        if (user.AccessFailedCount > 0)
         {
             var result = await userManager.ResetAccessFailedCountAsync(user);
             if (!result.Succeeded)
@@ -35,8 +36,10 @@ public sealed class RecordSuccessfullLoginCommandHandler(
                     .Select(error => Error.Unexpected(error.Code, error.Description))
                     .FirstOrDefault()!;
         }
-        user!.LastActivityAt = DateTime.UtcNow;
+        var accessTokenTuble = jwtService.GenerateAccessToken(request.Id, request.Email, request.Role.ToString());
+        var refreshTokenTuble = jwtService.GenerateRefreshToken();
 
+        user.LastActivityAt = DateTime.UtcNow;
         return new SuccessfulLoginRecordDto(
             accessTokenTuble.token,
             accessTokenTuble.expiresAt,
