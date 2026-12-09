@@ -10,9 +10,13 @@
 
   <ItemGroup>
     <Compile Remove="Persistence\Interceptors\**" />
+    <Compile Remove="Persistence\SeedData\**" />
     <Content Remove="Persistence\Interceptors\**" />
+    <Content Remove="Persistence\SeedData\**" />
     <EmbeddedResource Remove="Persistence\Interceptors\**" />
+    <EmbeddedResource Remove="Persistence\SeedData\**" />
     <None Remove="Persistence\Interceptors\**" />
+    <None Remove="Persistence\SeedData\**" />
   </ItemGroup>
 
   <ItemGroup>
@@ -23,6 +27,7 @@
     <PackageReference Include="MailKit" Version="4.17.0" />
     <PackageReference Include="MediatR" Version="11.1.0" />
     <PackageReference Include="MediatR.Extensions.Microsoft.DependencyInjection" Version="11.1.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.15" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.0" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.11" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.11" />

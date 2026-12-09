@@ -1,4 +1,4 @@
-﻿using exam_system.Features.Questions.DeleteQuestion.Orchestrators;
+using exam_system.Features.Questions.DeleteQuestion.Orchestrators;
 using exam_system.Features.Shared.BaseController;
 using exam_system.Features.Shared.EndpointResponse;
 using MediatR;
@@ -11,7 +11,7 @@ namespace exam_system.Features.Questions.DeleteQuestion.Controllers
     public class DeleteQuestionEndpoint : ParentController
     {
         private readonly IMediator _mediator;
-        public DeleteQuestionEndpoint(IMediator mediator)
+        public DeleteQuestionEndpoint(IMediator mediator) : base(mediator)
         {
             _mediator = mediator;
         }

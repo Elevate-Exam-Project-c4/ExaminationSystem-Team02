@@ -1,4 +1,4 @@
-﻿using exam_system.Common.Enums.Quiz;
+using exam_system.Common.Enums.Quiz;
 using exam_system.Features.Diplomas.AdminBrowseDiplomas.Queries;
 using exam_system.Features.Diplomas.AdminBrowseDiplomas.ViewModels;
 using exam_system.Features.Shared.BaseController;
@@ -12,12 +12,12 @@ using Microsoft.AspNetCore.Mvc;
 namespace exam_system.Features.Diplomas.AdminBrowseDiplomas.Controllers
 {
     [Route("api/admin/[controller]")]
-    //[Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin")]
     public class AdminGetALLDiplomasController : ParentController
     {
         private readonly IMediator _mediator;
 
-        public AdminGetALLDiplomasController(IMediator mediator)
+        public AdminGetALLDiplomasController(IMediator mediator) : base(mediator)
         {
             _mediator = mediator;
         }

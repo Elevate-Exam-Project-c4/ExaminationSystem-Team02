@@ -1,19 +1,19 @@
 ﻿using exam_system.Common.Enums.Quiz;
 using exam_system.Domain.Common;
 using exam_system.Domain.Entities.Diplomas;
-using exam_system.Domain.Interfaces;
+using exam_system.Domain.Entities.Questions;
 
 namespace exam_system.Domain.Entities.Quizzes
 {
-    public class Quiz : BaseEntity, ISoftDeletable
+    public class Quiz : BaseEntity
     {
         public string Title { get; set; } = default!;
 
         public string? Instructions { get; set; }
 
-        public DateTime StartDate { get; set; }
+        public DateTimeOffset StartDate { get; set; }
 
-        public DateTime EndDate { get; set; }
+        public DateTimeOffset EndDate { get; set; }
 
         public int DurationMinutes { get; set; }
 
@@ -32,5 +32,7 @@ namespace exam_system.Domain.Entities.Quizzes
 
         public ICollection<QuizAttempt> QuizAttempts
         { get; set; } = new HashSet<QuizAttempt>();
+        public ICollection<QuizQuestion> QuizQuestions { get; set; }
+    = new HashSet<QuizQuestion>();
     }
 }

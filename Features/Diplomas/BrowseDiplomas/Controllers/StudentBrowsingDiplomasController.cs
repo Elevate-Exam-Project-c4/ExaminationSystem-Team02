@@ -1,4 +1,4 @@
-﻿using exam_system.Features.Diplomas.AdminBrowseDiplomas.ViewModels;
+using exam_system.Features.Diplomas.AdminBrowseDiplomas.ViewModels;
 using exam_system.Features.Diplomas.BrowseDiplomas.Queries;
 using exam_system.Features.Diplomas.BrowseDiplomas.ViewModels;
 using exam_system.Features.Shared.BaseController;
@@ -16,15 +16,15 @@ namespace exam_system.Features.Diplomas.BrowseDiplomas.Controllers
     {
         private readonly IMediator _mediator;
 
-        public StudentBrowsingDiplomasController(IMediator mediator)
+        public StudentBrowsingDiplomasController(IMediator mediator) : base(mediator)
         {
             _mediator = mediator;
         }
-        [Authorize(Policy = "StudentOnly")]
+        [Authorize(Roles = "Student")]
         [HttpGet]
         public async Task<ActionResult<EndpointResponse<PaginatedResult<StudentBrowseDiplomaVM>>>> GetDiplomasCatalog([FromQuery]int PageIndex, [FromQuery] int PageSize ,CancellationToken cancellationToken)
         {
-            if (!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier),
+            if (!Guid.TryParse(User.FindFirstValue("sub"),
                     out var studentId) || studentId == Guid.Empty)
                         return Unauthorized();
 

@@ -1,0 +1,47 @@
+﻿using exam_system.Common.Enums.Account;
+using exam_system.Common.Messaging;
+using exam_system.Domain.Entities.Identity;
+using exam_system.Features.Identity.Login.DTOs;
+using exam_system.Features.Identity.Login.Errors;
+using exam_system.Features.Shared.RequestResponseResult;
+using Microsoft.AspNetCore.Identity;
+
+namespace exam_system.Features.Identity.Login.Commands;
+
+public sealed record LoginCommand(string Email, string Password)
+    : ICommand<RequestResponse<ApplicationUserDto>>;
+
+
+public sealed class LoginCommandHandler(
+    UserManager<ApplicationUser> userManager)
+: ICommandHandler<LoginCommand, RequestResponse<ApplicationUserDto>>
+{
+    public async Task<RequestResponse<ApplicationUserDto>> Handle(LoginCommand request, CancellationToken cancellationToken)
+    {
+        var user = await userManager.FindByEmailAsync(request.Email);
+        if(user is null || await userManager.IsLockedOutAsync(user))
+            return LoginErrors.InvalidEmailOrPassword;
+
+
+        var correctPassword = await userManager.CheckPasswordAsync(user, request.Password);
+        if (!correctPassword)
+        {
+            var result = await userManager.AccessFailedAsync(user);
+            if (!result.Succeeded)
+                return result.Errors
+                    .Select(error => Error.Unexpected(error.Code, error.Description))
+                    .FirstOrDefault()!;
+            return LoginErrors.InvalidEmailOrPassword;
+        }
+        
+        // only active and email-verified account log in
+        if(user.Status != AccountStatus.Active || !user.EmailConfirmed)
+            return LoginErrors.InactiveAccount;
+
+        return new ApplicationUserDto(
+            user.Id,
+            user.Email!,
+            user.FullName,
+            user.UserType);
+    }
+}

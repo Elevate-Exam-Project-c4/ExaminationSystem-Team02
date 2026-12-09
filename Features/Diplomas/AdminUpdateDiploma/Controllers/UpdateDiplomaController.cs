@@ -1,4 +1,4 @@
-﻿using exam_system.Features.Diplomas.AdminCreateDiploma.Commands;
+using exam_system.Features.Diplomas.AdminCreateDiploma.Commands;
 using exam_system.Features.Diplomas.AdminUpdateDiploma.Commands;
 using exam_system.Features.Diplomas.AdminUpdateDiploma.ViewModels;
 using exam_system.Features.Shared.BaseController;
@@ -11,14 +11,12 @@ using Microsoft.AspNetCore.Mvc;
 namespace exam_system.Features.Diplomas.AdminUpdateDiploma.Controllers
 {
     [Route("api/admin/[controller]")]
-    //[Authorize(Roles="Admin")]
+    [Authorize(Roles = "Admin")]
     public class UpdateDiplomaController : ParentController
     {
-        private readonly IMediator Mediator;
 
-        public UpdateDiplomaController(IMediator mediator)
+        public UpdateDiplomaController(IMediator mediator) : base(mediator)
         {
-            Mediator = mediator;
         }
         [HttpPut("{id}")]
         public async Task<ActionResult<EndpointResponse>> UpdateDiploma([FromRoute] Guid id, [FromBody] UpdateDiplomaVM model, CancellationToken cancellationToken)

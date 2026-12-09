@@ -33,13 +33,14 @@ public static class ResultMapper
                     Code: e.Code,
                     Description: e.Description,
                     Type: e.Type.ToString(),
-                    Field: e.Field))
+                    Field: e.Field,
+                    Details: e.Details))
                 .ToArray();
 
 
     public static EndpointResponse Map(
         RequestResponse result,
-        string successMessage = "", 
+        string successMessage = "",
         int successStatusCode = 200)
     {
         ArgumentNullException.ThrowIfNull(result);

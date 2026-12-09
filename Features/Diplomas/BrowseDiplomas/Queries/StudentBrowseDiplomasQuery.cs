@@ -1,77 +1,49 @@
-﻿using exam_system.Common.Enums.Attempt;
+using exam_system.Common.Enums.Attempt;
 using exam_system.Common.Enums.Quiz;
-using exam_system.Common.Enums.User;
 using exam_system.Domain.Entities.Diplomas;
-using exam_system.Domain.Entities.Identity;
-using exam_system.Domain.Entities.Quizzes;
 using exam_system.Features.Diplomas.BrowseDiplomas.DTOs;
 using exam_system.Features.Shared.Pagination;
 using exam_system.Features.Shared.RequestResponseResult;
 using exam_system.Persistence.DataAccess;
 using MediatR;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
-namespace exam_system.Features.Diplomas.BrowseDiplomas.Queries
+namespace exam_system.Features.Diplomas.BrowseDiplomas.Queries;
+
+public record StudentBrowseDiplomasQuery(Guid StudentId, int PageIndex, int PageSize)
+    : IRequest<RequestResponse<PaginatedResult<StudentBrowseDiplomasDto>>>;
+
+public class StudentBrowseDiplomasQueryHandler(IGenericRepository<Diploma> diplomaRepo)
+    : IRequestHandler<StudentBrowseDiplomasQuery, RequestResponse<PaginatedResult<StudentBrowseDiplomasDto>>>
 {
-    public record StudentBrowseDiplomasQuery(Guid StudentId,int PageIndex,int PageSize) : IRequest<RequestResponse<PaginatedResult<StudentBrowseDiplomasDto>>>;
-
-    public class StudentBrowseDiplomasQueryHandler : IRequestHandler<StudentBrowseDiplomasQuery, RequestResponse<PaginatedResult<StudentBrowseDiplomasDto>>>
+    public async Task<RequestResponse<PaginatedResult<StudentBrowseDiplomasDto>>> Handle(
+        StudentBrowseDiplomasQuery query, CancellationToken cancellationToken)
     {
-        private readonly IGenericRepository<Diploma> _diplomaRepo;
-        private readonly UserManager<ApplicationUser> _usersRepo;
-        private readonly IGenericRepository<DiplomaEnrollment> _enrollmentsRepo;
-        private readonly IGenericRepository<QuizAttempt> _quizAttemptsRepo;
+        var validDiplomas = diplomaRepo.GetAll().AsNoTracking()
+            .Where(d => !d.IsDeleted && d.Quizzes.Any(q => q.Status == QuizStatus.Published && !q.IsDeleted));
 
-        public StudentBrowseDiplomasQueryHandler(IGenericRepository<Diploma> diplomaRepo, UserManager<ApplicationUser> usersRepo, IGenericRepository<DiplomaEnrollment> enrollmentsRepo, IGenericRepository<QuizAttempt> quizAttemptsRepo)
-        {
-            _diplomaRepo = diplomaRepo;
-            _usersRepo = usersRepo;
-            _enrollmentsRepo = enrollmentsRepo;
-            _quizAttemptsRepo = quizAttemptsRepo;
-        }
-
-        public async Task<RequestResponse<PaginatedResult<StudentBrowseDiplomasDto>>> Handle(StudentBrowseDiplomasQuery query, CancellationToken cancellationToken)
-        {
-            var enrollments = _enrollmentsRepo.GetAll().Where(e => e.StudentId == query.StudentId&&!e.IsDeleted);
-
-            var studentAttemptes = _quizAttemptsRepo.GetAll().Where(qa => qa.StudentId == query.StudentId
-            &&!qa.IsDeleted
-            &&!qa.Quiz.IsDeleted
-            &&(qa.Status==AttemptStatus.Submitted|| qa.Status == AttemptStatus.TimedOut));
-
-            var validDiplomas = _diplomaRepo.GetAll()
-                .Where(d => !d.IsDeleted &&
-                     d.Quizzes.Any(q =>
-                     q.Status == QuizStatus.Published &&
-                    !q.IsDeleted));
-
-
-            var diplomas = await validDiplomas
-                .OrderBy(d=>d.Id)
-                .Skip((query.PageIndex-1)*query.PageSize)
-                .Take(query.PageSize)
-                .Select(d=>new StudentBrowseDiplomasDto
+        var items = await validDiplomas.OrderBy(d => d.Id)
+            .Skip(checked((int)(((long)query.PageIndex - 1) * query.PageSize)))
+            .Take(query.PageSize)
+            .Select(d => new StudentBrowseDiplomasDto
             {
                 DiplomaId = d.Id,
                 DiplomaTitle = d.Title,
                 DiplomaDescription = d.Description,
-                IsEnrolled = enrollments.Any(e=>e.DiplomaId==d.Id),
+                IsEnrolled = d.StudentDiplomaEnrollments.Any(e => e.StudentId == query.StudentId && !e.IsDeleted),
                 PublishedQuizesCount = d.Quizzes.Count(q => q.Status == QuizStatus.Published && !q.IsDeleted),
-                AttemptedQuizzesCount =d.Quizzes.Count(q=>q.Status == QuizStatus.Published&&studentAttemptes.Any(qa=>qa.QuizId==q.Id) && !q.IsDeleted),
-                PassedQuizzesCount = d.Quizzes.Count(q => q.Status == QuizStatus.Published && !q.IsDeleted && studentAttemptes.Any(qa => qa.QuizId == q.Id&&qa.Passed==true))
-                }).ToListAsync(cancellationToken);
+                AttemptedQuizzesCount = d.Quizzes.Count(q => q.Status == QuizStatus.Published && !q.IsDeleted
+                    && q.QuizAttempts.Any(a => a.StudentId == query.StudentId && !a.IsDeleted
+                        && (a.Status == AttemptStatus.Submitted || a.Status == AttemptStatus.TimedOut))),
+                PassedQuizzesCount = d.Quizzes.Count(q => q.Status == QuizStatus.Published && !q.IsDeleted
+                    && q.QuizAttempts.Any(a => a.StudentId == query.StudentId && !a.IsDeleted && a.Passed == true
+                        && (a.Status == AttemptStatus.Submitted || a.Status == AttemptStatus.TimedOut)))
+            }).ToListAsync(cancellationToken);
 
-
-            var paginatedResult = new PaginatedResult<StudentBrowseDiplomasDto>
-            {
-                Items = diplomas,
-                PageIndex = query.PageIndex,
-                PageSize = query.PageSize,
-                TotalCount = await validDiplomas.CountAsync(cancellationToken)
-            };
-
-            return RequestResponse<PaginatedResult<StudentBrowseDiplomasDto>>.Ok(paginatedResult);
-        }
+        return RequestResponse<PaginatedResult<StudentBrowseDiplomasDto>>.Ok(new()
+        {
+            Items = items, PageIndex = query.PageIndex, PageSize = query.PageSize,
+            TotalCount = await validDiplomas.CountAsync(cancellationToken)
+        });
     }
 }

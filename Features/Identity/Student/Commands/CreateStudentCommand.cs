@@ -2,9 +2,9 @@
 using exam_system.Common.Enums.User;
 using exam_system.Common.Messaging;
 using exam_system.Domain.Entities.Identity;
-using exam_system.Features.Identity.Register.Queries;
 using exam_system.Features.Identity.Student.Dto;
 using exam_system.Features.Identity.Student.Errors;
+using exam_system.Features.Identity.Student.Queries;
 using exam_system.Features.Shared.RequestResponseResult;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
