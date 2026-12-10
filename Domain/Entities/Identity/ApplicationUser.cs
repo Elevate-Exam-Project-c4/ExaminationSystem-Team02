@@ -19,7 +19,6 @@ namespace exam_system.Domain.Entities.Identity
         public ICollection<QuizAttempt> QuizAttempts { get; set; } = new HashSet<QuizAttempt>();
 
         public AccountStatus Status { get; set; } = AccountStatus.Pending;
-
         public DateTime? LastActivityAt { get; set; }
         public DateTime? UpdatedAt { get; set; }
         public DateTime? DeletedAt { get; set; }
