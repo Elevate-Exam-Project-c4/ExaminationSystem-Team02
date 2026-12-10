@@ -42,8 +42,19 @@ namespace exam_system.Features.Quizzes.AdminDeleteQuiz.Orchestrators
                     "Published quiz must be unpublished before deletion.");
             }
 
-            // TODO: Dependency on EXAM-17:
-            // Check whether the quiz has any active attempts.
+            var activeAttemptsResult = await _mediator.Send(
+             new HasActiveQuizAttemptsQuery(request.QuizId),
+             cancellationToken);
+
+            if (!activeAttemptsResult.Success)
+                return activeAttemptsResult.Errors.ToArray();
+
+            if (activeAttemptsResult.Data)
+            {
+                return Error.Conflict(
+                    "Quiz.ActiveAttempts",
+                    "Quiz cannot be deleted while a student attempt is in progress.");
+            }
 
             var detachResult = await _mediator.Send(
              new ConfigureQuizQuestionsCommand(
