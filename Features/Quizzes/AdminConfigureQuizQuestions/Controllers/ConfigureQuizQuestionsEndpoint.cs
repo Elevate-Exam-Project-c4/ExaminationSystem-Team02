@@ -1,4 +1,4 @@
-﻿using exam_system.Features.Quizzes.AdminConfigureQuizQuestions.DTOs;
+using exam_system.Features.Quizzes.AdminConfigureQuizQuestions.DTOs;
 using exam_system.Features.Quizzes.AdminConfigureQuizQuestions.Orchestrators;
 using exam_system.Features.Quizzes.AdminConfigureQuizQuestions.ViewModels;
 using exam_system.Features.Shared.BaseController;
@@ -9,11 +9,11 @@ using Microsoft.AspNetCore.Mvc;
 namespace exam_system.Features.Quizzes.AdminConfigureQuizQuestions.Controllers
 {
     [Route("api/admin/quizzes")]
-    public sealed class ConfigureQuizQuestionsEndpoint: ParentController
+    public sealed class ConfigureQuizQuestionsEndpoint : ParentController
     {
         private readonly IMediator _mediator;
 
-        public ConfigureQuizQuestionsEndpoint(IMediator mediator)
+        public ConfigureQuizQuestionsEndpoint(IMediator mediator) : base(mediator)
         {
             _mediator = mediator;
         }

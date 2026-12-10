@@ -3,39 +3,42 @@ using exam_system.Features.Shared.RequestResponseResult;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
-namespace exam_system.Features.Shared.BaseController
+namespace exam_system.Features.Shared.BaseController;
+
+[Route("api/[controller]")]
+[ApiController]
+
+public abstract class ParentController : ControllerBase
 {
-    [ApiController]
-    public abstract class ParentController : ControllerBase
+    protected readonly IMediator Mediator;
+
+    protected ParentController(IMediator mediator)
     {
-        protected readonly IMediator Mediator;
+        Mediator = mediator;
+    }
 
-        protected ParentController(IMediator mediator)
-        {
-            Mediator = mediator;
-        }
+    protected ActionResult ProcessResponse(
+  RequestResponse response,
+  int successStatusCode = StatusCodes.Status200OK)
+    {
+        var endpointResponse = ResultMapper.Map(
+            response,
+            successStatusCode: successStatusCode);
 
-        protected ActionResult ProcessResponse(
-      RequestResponse response,
-      int successStatusCode = StatusCodes.Status200OK)
-        {
-            var endpointResponse = ResultMapper.Map(
-                response,
-                successStatusCode: successStatusCode);
+        return StatusCode(endpointResponse.StatusCode, endpointResponse);
+    }
 
-            return StatusCode(endpointResponse.StatusCode, endpointResponse);
-        }
+    protected ActionResult ProcessResponse<T>(
+        RequestResponse<T> response,
+        int successStatusCode = StatusCodes.Status200OK)
+    {
+        var endpointResponse = ResultMapper.Map(
+            response,
+            data => data,
+            successStatusCode: successStatusCode);
 
-        protected ActionResult ProcessResponse<T>(
-            RequestResponse<T> response,
-            int successStatusCode = StatusCodes.Status200OK)
-        {
-            var endpointResponse = ResultMapper.Map(
-                response,
-                data => data,
-                successStatusCode: successStatusCode);
-
-            return StatusCode(endpointResponse.StatusCode, endpointResponse);
-        }
+        return StatusCode(endpointResponse.StatusCode, endpointResponse);
     }
 }
+
+

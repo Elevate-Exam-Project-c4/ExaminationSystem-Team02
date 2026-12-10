@@ -1,3 +1,4 @@
+using exam_system.Common.Enums.Quiz;
 using exam_system.Common.Messaging;
 using exam_system.Domain.Entities.Quizzes;
 using exam_system.Features.Shared.RequestResponseResult;
@@ -20,6 +21,7 @@ public sealed class EnsureQuizSettingsCanBeUpdatedQueryHandler(
             .Select(q => new
             {
                 q.IsDeleted,
+                q.Status,
                 q.StartDate,
                 q.EndDate,
                 q.DurationMinutes,
@@ -37,9 +39,22 @@ public sealed class EnsureQuizSettingsCanBeUpdatedQueryHandler(
 
         var startUtc = request.StartDate.ToUniversalTime();
         var endUtc = request.EndDate.ToUniversalTime();
-        var lockedSettingsChanged =
+        var entryDatesChanged =
             quiz.StartDate != startUtc ||
-            quiz.EndDate != endUtc ||
+            quiz.EndDate != endUtc;
+
+        if (quiz.Status == QuizStatus.Published
+            && quiz.EndDate <= DateTimeOffset.UtcNow
+            && entryDatesChanged)
+        {
+            return RequestResponse.Fail(
+                Error.Conflict(
+                    "Quiz.EntryClosed",
+                    "A closed quiz cannot be rescheduled."));
+        }
+
+        var lockedSettingsChanged =
+            entryDatesChanged ||
             quiz.DurationMinutes != request.DurationMinutes ||
             quiz.PassScore != request.PassScore ||
             quiz.MaxAttempts != request.MaxAttempts;

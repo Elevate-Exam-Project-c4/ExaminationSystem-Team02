@@ -4,7 +4,7 @@ using FluentValidation;
 
 namespace exam_system.Features.Identity.Register.Validators;
 
-public class RegisterStudentWorkflowValidator : AbstractValidator<RegisterStudentWorkflow>
+public class RegisterStudentWorkflowValidator : AbstractValidator<RegisterStudentOuterOrchestrator>
 {
     public RegisterStudentWorkflowValidator()
     {

@@ -1,5 +1,7 @@
-﻿using exam_system.Features.Diplomas.AdminCreateDiploma.Commands;
+using exam_system.Features.Diplomas.AdminCreateDiploma.Commands;
 using exam_system.Features.Diplomas.AdminUpdateDiploma.Commands;
+using exam_system.Features.Diplomas.AdminUpdateDiploma.ViewModels;
+using exam_system.Features.Shared.BaseController;
 using exam_system.Features.Shared.EndpointResponse;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -9,25 +11,24 @@ using Microsoft.AspNetCore.Mvc;
 namespace exam_system.Features.Diplomas.AdminUpdateDiploma.Controllers
 {
     [Route("api/admin/[controller]")]
-    [ApiController]
-    //[Authorize(Roles="Admin")]
-    public class UpdateDiplomaController : ControllerBase
+    [Authorize(Roles = "Admin")]
+    public class UpdateDiplomaController : ParentController
     {
-        private readonly IMediator Mediator;
 
-        public UpdateDiplomaController(IMediator mediator)
+        public UpdateDiplomaController(IMediator mediator) : base(mediator)
         {
-            Mediator = mediator;
         }
-
-        [HttpPost("{Id}")]
-        public async Task<ActionResult<EndpointResponse>> UpdateDiploma([FromRoute]Guid Id,[FromBody] UpdateDiplomaCommand command, CancellationToken cancellationToken)
+        [HttpPut("{id}")]
+        public async Task<ActionResult<EndpointResponse>> UpdateDiploma([FromRoute] Guid id, [FromBody] UpdateDiplomaVM model, CancellationToken cancellationToken)
         {
-            var result = await Mediator.Send(new UpdateDiplomaCommand(Id,command.Title,command.Description), cancellationToken);
+            var command = new UpdateDiplomaCommand(id,model.Title,model.Description);
 
-            var response = ResultMapper.Map(result, "Diploma Updated Successfully", 201);
+            var result = await Mediator.Send(command, cancellationToken);
+
+            var response = ResultMapper.Map(result,"Diploma Updated Successfully",200);
 
             return StatusCode(response.StatusCode, response);
         }
     }
+
 }

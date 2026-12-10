@@ -1,13 +1,16 @@
 using exam_system.Common.Abstractions;
 using exam_system.Common.Behaviors;
 using exam_system.Common.Extensions;
+using exam_system.Features.Identity.RateLimit;
 using exam_system.Infrastructure.Email;
 using exam_system.Infrastructure.Security;
 using exam_system.Persistence;
 using exam_system.Features.Quizzes.AdminQuizReadiness.Services;
 using FluentValidation;
 using MediatR;
+using Microsoft.AspNetCore.CookiePolicy;
 using System.Reflection;
+using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -45,6 +48,33 @@ builder.Services.AddOptions<EmailOptions>()
     .ValidateDataAnnotations()
     .ValidateOnStart();
 
+// configure Cookies over application
+builder.Services.AddCookiePolicy(options =>
+{
+    options.HttpOnly = HttpOnlyPolicy.Always;
+    options.Secure = CookieSecurePolicy.Always;
+    options.MinimumSameSitePolicy = SameSiteMode.Strict;
+});
+
+
+// configure rate limiting
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+    options.AddPolicy(RateLimitPolicyNames.Auth, context =>
+    {
+        return RateLimitPartition.GetSlidingWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new SlidingWindowRateLimiterOptions()
+            {
+                PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(1),
+                SegmentsPerWindow = 6
+            });
+    });
+});
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -53,8 +83,17 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 await app.ApplyMigration();
+
+app.UseHttpsRedirection();
+app.UseCookiePolicy();
+app.UseRouting();
+
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
+
+
+
 app.MapControllers();
 
 app.Run();
