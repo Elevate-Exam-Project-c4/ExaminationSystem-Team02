@@ -1,14 +1,15 @@
-﻿
+
 using exam_system.Features.Quizzes.AdminDeleteQuiz.Orchestrators;
 using exam_system.Features.Shared.BaseController;
 using exam_system.Features.Shared.EndpointResponse;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace exam_system.Features.Quizzes.AdminDeleteQuiz.Controllers
 {
     [Route("api/admin/quizzes")]
-    // [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin")]
     public class DeleteQuizEndpoint : ParentController
     {
         private readonly IMediator _mediator;
