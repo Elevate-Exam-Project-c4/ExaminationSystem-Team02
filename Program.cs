@@ -2,10 +2,11 @@ using exam_system.Common.Abstractions;
 using exam_system.Common.Behaviors;
 using exam_system.Common.Extensions;
 using exam_system.Features.Identity.RateLimit;
+using exam_system.Features.Quizzes.AdminQuizReadiness.Services;
+using exam_system.Infrastructure.Caching;
 using exam_system.Infrastructure.Email;
 using exam_system.Infrastructure.Security;
 using exam_system.Persistence;
-using exam_system.Features.Quizzes.AdminQuizReadiness.Services;
 using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.CookiePolicy;
@@ -18,6 +19,14 @@ builder.Services.AddControllers();
 builder.Services.AddAuthorization();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddPersistenceServices(builder.Configuration);
+builder.Services.AddStackExchangeRedisCache(options =>
+{
+    options.Configuration =
+        builder.Configuration.GetConnectionString("Redis");
+
+    options.InstanceName = "ExamSystem:";
+});
+builder.Services.AddScoped<ICacheService, RedisCacheService>();
 
 builder.Services.AddSwaggerGen();
 
@@ -74,6 +83,7 @@ builder.Services.AddRateLimiter(options =>
             });
     });
 });
+
 
 var app = builder.Build();
 
