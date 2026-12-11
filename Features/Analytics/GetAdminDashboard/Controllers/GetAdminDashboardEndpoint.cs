@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace exam_system.Features.Analytics.GetAdminDashboard.Controllers
 {
     [Route("api/admin/dashboard")]
-   // [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin")]
 
     public class GetAdminDashboardEndpoint:ParentController
     {
