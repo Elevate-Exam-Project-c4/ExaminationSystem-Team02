@@ -10,7 +10,7 @@ namespace exam_system.Features.Quizzes.AdminUnpublishQuiz.Commands
 {
 
     public sealed class FinalizeExpiredQuizAttemptsCommandHandler(
-        IGenericRepository<Quiz> quizRepo,
+        IGenericRepository< Quiz> quizRepo,
         IGenericRepository<QuizAttempt> attemptRepo,
         IUnitOfWork unitOfWork)
         : ITransactionHandler<FinalizeExpiredQuizAttemptsCommand, RequestResponse<int>>
