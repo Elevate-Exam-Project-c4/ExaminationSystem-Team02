@@ -1,6 +1,7 @@
 using exam_system.Common.Abstractions;
 using exam_system.Common.Constants;
 using exam_system.Domain.Entities.Identity;
+using exam_system.Features.Quizzes.Shared;
 using exam_system.Features.Identity.Login.Options;
 using exam_system.Infrastructure.Jwt;
 using exam_system.Persistence.Context;
@@ -29,6 +30,7 @@ public static class DependencyInjection
         services.AddScoped<AppDbContextSeed>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+        services.AddScoped<IAttemptFinalizer, AttemptFinalizer>();
 
         // Login Options
         services.AddOptions<LoginOptions>()
