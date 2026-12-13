@@ -6,7 +6,7 @@ using exam_system.Persistence.DataAccess;
 
 namespace exam_system.Features.Identity.OTP.Commands;
 
-public sealed record PersistVerificationOtpCommand(Guid StudentId, string Email, string PlainOtp)
+public sealed record PersistVerificationOtpCommand(string Email, string PlainOtp)
     : ICommand<RequestResponse>;
 
 
@@ -19,11 +19,10 @@ public sealed class PersistVerificationOtpCommandHandler(
         CancellationToken cancellationToken)
     {
 
-        var (otpHash, otpExpirationDate) = otpHasher.Hash(request.StudentId, request.Email, request.PlainOtp);
+        var (otpHash, otpExpirationDate) = otpHasher.Hash(request.PlainOtp);
 
         var otpCode = new OtpCode()
         {
-            UserId = request.StudentId,
             Email = request.Email,
             ExpiresAt = otpExpirationDate,
             CodeHash = otpHash

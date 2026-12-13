@@ -10,38 +10,53 @@ public sealed class OtpCodesConfiguration : IEntityTypeConfiguration<OtpCode>
     {
         builder.ToTable("OtpCodes");
 
-        builder.HasKey(c => c.Id);
+        builder.HasKey(o => o.Id);
 
-        builder.Property(c => c.Email)
+        builder.Property(o => o.Email)
             .IsRequired()
             .HasMaxLength(320);
 
-        builder.Property(c => c.CodeHash)
+        builder.Property(o => o.CodeHash)
             .IsRequired();
 
-        builder.Property(c => c.ExpiresAt)
+        builder.Property(o => o.ExpiresAt)
             .IsRequired();
 
-        builder.Property(c => c.IsUsed)
+        builder.Property(o => o.IsUsed)
         .IsRequired()
         .HasDefaultValue(false);
 
-        builder.Property(c => c.AttemptCount)
+        builder.Property(o => o.AttemptCount)
         .IsRequired()
         .HasDefaultValue(0);
 
-        builder.Property(c => c.IsResend)
+        builder.Property(o => o.IsResend)
         .IsRequired()
         .HasDefaultValue(false);
 
-        builder.Property(c => c.CreatedAt)
+        builder.Property(o => o.CreatedAt)
             .IsRequired();
 
-        builder.Property(c => c.UpdatedAt);
+        builder.Property(o => o.UpdatedAt);
 
-        builder.Property(c => c.IsResend)
+        builder.Property(o => o.IsResend)
         .IsRequired()
         .HasDefaultValue(false);
+
+        builder.Property(o => o.Purpose)
+            .IsRequired()
+            .HasConversion<string>()
+            .HasMaxLength(20);
+
+        builder.HasIndex(o => new
+        {
+            o.Email,
+            o.Purpose,
+            o.CreatedAt,
+            o.Id,
+        }).IsDescending(false, false, true, false);
+
+        
     }
 
 }

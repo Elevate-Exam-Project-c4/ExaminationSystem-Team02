@@ -7,9 +7,6 @@ public sealed class PersistVerificationOtpCommandValidator : AbstractValidator<P
 {
     public PersistVerificationOtpCommandValidator()
     {
-        RuleFor(x => x.StudentId)
-            .NotEmpty().WithMessage("Student id is required to store otp code");
-
         RuleFor(x => x.Email)
             .NotEmpty().WithMessage("Email is required to store otp code");
 

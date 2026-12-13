@@ -9,22 +9,20 @@ public class OtpHasher(IOptions<OtpOptions> optionsObject) : IOtpHasher
 {
     private readonly OtpOptions _options = optionsObject.Value;
 
-    public (string hashedOtp, DateTime expirationTime) Hash(Guid userId, string email, string otp)
+    public (string hashedOtp, DateTime expirationTime) Hash(string otp)
     {
-        var message = $"{userId}:{email}:{otp}";
-
         byte[] secretKey = Encoding.UTF8.GetBytes(_options.SecretKey);
         var hash = HMACSHA256.HashData(
             secretKey,
-            Encoding.UTF8.GetBytes(message));
+            Encoding.UTF8.GetBytes(otp));
 
         return (Convert.ToBase64String(hash), DateTime.UtcNow.AddMinutes(_options.ExpirationMinutes));
     }
 
-    public bool Verify(Guid userId, string email, string plainOtp, string hashedOtp)
+    public bool Verify(string plainOtp, string hashedOtp)
     {
         var expectedHash = Convert.FromBase64String(
-            Hash(userId, email, plainOtp).hashedOtp);
+            Hash(plainOtp).hashedOtp);
 
         var actualHash = Convert.FromBase64String(hashedOtp);
 
