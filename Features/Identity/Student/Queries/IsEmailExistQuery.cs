@@ -15,8 +15,8 @@ public sealed class IsEmailExistQueryHandler(
 {
     public async Task<RequestResponse<bool>> Handle(IsEmailExistQuery request, CancellationToken cancellationToken)
     {
-        var isDuplicateEmail = await userManager.Users
+        var isEmailExist = await userManager.Users
             .AnyAsync(u => u.NormalizedEmail == userManager.NormalizeEmail(request.Email.Trim()), cancellationToken);
-        return isDuplicateEmail;
+        return isEmailExist;
     }
 }
