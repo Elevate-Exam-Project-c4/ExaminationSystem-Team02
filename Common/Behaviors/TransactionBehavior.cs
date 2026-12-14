@@ -4,7 +4,6 @@ using exam_system.Features.Shared.RequestResponseResult;
 using exam_system.Persistence.DataAccess;
 using MediatR;
 using Microsoft.Data.SqlClient;
-using Microsoft.Extensions.Logging;
 using System.Data;
 
 namespace exam_system.Common.Behaviors;
@@ -40,7 +39,7 @@ public class TransactionBehavior<TRequest, TResponse>(
         {
             var response = await next();
 
-            if (!response.Success)
+            if (!response.Success && request is not ICommitOnFailure)
             {
                 await uow.RollbackAsync(CancellationToken.None);
 

@@ -2,7 +2,7 @@
 
 public interface IOtpHasher
 {
-    (string hashedOtp, DateTime expirationTime) Hash(Guid userId, string email, string otp);
+    (string hashedOtp, DateTime expirationTime) Hash(string otp);
 
-    bool Verify(Guid userId, string email, string plainOtp, string hashedOtp);
+    bool Verify(string plainOtp, string hashedOtp);
 }

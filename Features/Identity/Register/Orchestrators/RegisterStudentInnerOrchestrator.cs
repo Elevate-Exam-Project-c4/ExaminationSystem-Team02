@@ -28,7 +28,7 @@ public sealed class RegisterStudentInnerOrchestratorHandler(
 
 
         var persistOtpResult = await mediator.Send(
-            new PersistVerificationOtpCommand(student.Id, student.Email, request.PlainOtp), cancellationToken);
+            new PersistVerificationOtpCommand(student.Email, request.PlainOtp), cancellationToken);
         if(!persistOtpResult.Success)
             return persistOtpResult.Errors.ToArray();
 
