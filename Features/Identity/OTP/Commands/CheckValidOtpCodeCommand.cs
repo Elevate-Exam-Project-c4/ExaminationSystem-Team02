@@ -1,4 +1,4 @@
-﻿using exam_system.Common.Abstractions;
+using exam_system.Common.Abstractions;
 using exam_system.Common.Enums.Otp;
 using exam_system.Common.Messaging;
 using exam_system.Domain.Entities.Identity;
@@ -24,7 +24,7 @@ public sealed class CheckValidOtpCodeCommandHandler(
         CancellationToken cancellationToken)
     {
         var matchOtp = await repository.GetAll()
-            .Where(otp => otp.Email == request.Email && otp.Purpose == OtpPurpose.EmailVerification)
+            .Where(otp => otp.Email == request.Email.Trim() && otp.Purpose == OtpPurpose.EmailVerification)
             .OrderByDescending(otp => otp.CreatedAt)
             .ThenByDescending(otp => otp.Id)
             .FirstOrDefaultAsync(cancellationToken);
@@ -32,20 +32,22 @@ public sealed class CheckValidOtpCodeCommandHandler(
         if (matchOtp is null || matchOtp.IsUsed)
             return OtpErrors.InvalidOtp;
 
-        if (matchOtp.AttemptCount < 5)
-            matchOtp.AttemptCount++; // increase the attempts count of the otp code neither is valid or not
-        else
-            return OtpErrors.InvalidOtp with { Description = "code is locked please request a new one." };
-        
-        if (matchOtp.ExpiresAt < DateTime.UtcNow)
+        var now = DateTime.UtcNow;
+        if (matchOtp.ExpiresAt <= now)
             return OtpErrors.Expired;
+
+        if (matchOtp.AttemptCount >= 5)
+            return OtpErrors.InvalidOtp with { Description = "code is locked please request a new one." };
 
         bool isValid = otpHasher.Verify(request.PalinOtp, matchOtp.CodeHash);
         if (!isValid)
+        {
+            matchOtp.AttemptCount++;
             return OtpErrors.InvalidOtp;
+        }
 
         // now the otp is valid 
         matchOtp.IsUsed = true;
-        return new ValidOtpCodeOutcomeDto(matchOtp.Id, matchOtp.Email);
+        return new ValidOtpCodeOutcomeDto(matchOtp.Id);
     }
 }

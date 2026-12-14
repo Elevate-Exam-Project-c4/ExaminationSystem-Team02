@@ -1,4 +1,4 @@
-﻿using exam_system.Common.Abstractions;
+using exam_system.Common.Abstractions;
 using exam_system.Common.Messaging;
 using exam_system.Features.Shared.RequestResponseResult;
 using exam_system.Persistence.DataAccess;
@@ -39,7 +39,9 @@ public class TransactionBehavior<TRequest, TResponse>(
         {
             var response = await next();
 
-            if (!response.Success && request is not ICommitOnFailure)
+            if (!response.Success &&
+                (request is not ICommitOnFailure commitOnFailure ||
+                 !commitOnFailure.ShouldCommitOnFailure(response)))
             {
                 await uow.RollbackAsync(CancellationToken.None);
 

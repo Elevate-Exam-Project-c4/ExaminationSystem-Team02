@@ -1,3 +1,3 @@
-﻿namespace exam_system.Features.Identity.VerifyEmailOtp.Dto;
+namespace exam_system.Features.Identity.VerifyEmailOtp.Dto;
 
-public sealed record ValidOtpCodeOutcomeDto(Guid OtpId, string StudentEmail);
+public sealed record ValidOtpCodeOutcomeDto(Guid OtpId);

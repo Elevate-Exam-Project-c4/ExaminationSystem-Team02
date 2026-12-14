@@ -1,4 +1,5 @@
-﻿using exam_system.Common.Enums.Account;
+using exam_system.Common.Enums.Account;
+using exam_system.Common.Enums.User;
 using exam_system.Common.Messaging;
 using exam_system.Domain.Entities.Identity;
 using exam_system.Features.Identity.Student.Errors;
@@ -16,7 +17,10 @@ public sealed class ChangeStudentAccountStatusCommandHandler ( UserManager<Appli
     public async Task<RequestResponse> Handle(ChangeStudentAccountStatusCommand request, CancellationToken cancellationToken)
     {
         var student = await userManager.FindByEmailAsync(request.StudentEmail);
-        if (student is null)
+        if (student is null ||
+            student.IsDeleted ||
+            student.UserType != UserTypes.Student ||
+            student.Status != AccountStatus.Pending)
             return StudentErrors.StudentNotFound;
 
         student.Status = AccountStatus.Active;
