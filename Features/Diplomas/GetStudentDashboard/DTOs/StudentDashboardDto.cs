@@ -6,13 +6,13 @@ namespace exam_system.Features.Diplomas.GetStudentDashboard.DTOs
     {
         public Guid DiplomaId { get; set; }
         public string DiplomaTitle { get; set; } = default!;
-        public int AttemptedProgress { get; set; }
-        public int PassedProgress { get; set; }
+        public decimal AttemptedProgress { get; set; }
+        public decimal PassedProgress { get; set; }
 
         public ICollection<QuizScoreDto> BestQuizScore { get; set; } = new List<QuizScoreDto>();
         public ICollection<QuizAttemptDto> RecentAttemptes { get; set; } = new List<QuizAttemptDto>();
         public decimal? AverageAttemptScore { get; set; }
-        public int PassRate { get; set; }
+        public decimal PassRate { get; set; }
         public double TimeSpent { get; set; } = default!;
         public bool IsCompleted  => PassedProgress == 100;
     }

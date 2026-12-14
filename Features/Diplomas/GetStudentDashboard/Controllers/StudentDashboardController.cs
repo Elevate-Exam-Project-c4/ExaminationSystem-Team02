@@ -38,11 +38,11 @@ namespace exam_system.Features.Diplomas.GetStudentDashboard.Controllers
                     DiplomaId = d.DiplomaId,
                     DiplomaTitle = d.DiplomaTitle,
 
-                    AttemptedProgress = d.AttemptedProgress,
-                    PassedProgress = d.PassedProgress,
+                    AttemptedProgress = $"{d.AttemptedProgress}%",
+                    PassedProgress = $"{d.PassedProgress}%",
 
                     AverageAttemptScore = d.AverageAttemptScore,
-                    PassRate = d.PassRate,
+                    PassRate = $"{d.PassRate}%",
                     TimeSpent = d.TimeSpent,
 
                     BestQuizScore = d.BestQuizScore.Select(q =>

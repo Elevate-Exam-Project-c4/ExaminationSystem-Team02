@@ -10,6 +10,7 @@ using exam_system.Features.Shared.RequestResponseResult;
 using exam_system.Persistence.DataAccess;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Org.BouncyCastle.Asn1.Cms;
 
 namespace exam_system.Features.Diplomas.GetStudentDashboard.Queries
@@ -20,66 +21,91 @@ namespace exam_system.Features.Diplomas.GetStudentDashboard.Queries
     public class StudentDashboardQueryHandler : IRequestHandler<StudentDashboardQuery, RequestResponse<IEnumerable<StudentDashboardDto>>>
     {
         private readonly IGenericRepository<Diploma> _diplomaRepo;
-        private readonly IGenericRepository<QuizAttempt> _quizAttemptsRepo;
 
-        public StudentDashboardQueryHandler(IGenericRepository<Diploma> diplomaRepo, IGenericRepository<QuizAttempt> quizAttemptsRepo)
+        public StudentDashboardQueryHandler(IGenericRepository<Diploma> diplomaRepo)
         {
             _diplomaRepo = diplomaRepo;
-            _quizAttemptsRepo = quizAttemptsRepo;
         }
 
         public async Task<RequestResponse<IEnumerable<StudentDashboardDto>>> Handle(StudentDashboardQuery query, CancellationToken cancellationToken)
         {
-            var diplomas = _diplomaRepo.GetAll().Where(d => d.StudentDiplomaEnrollments.Any(e => e.StudentId == query.StudentId&&!e.IsDeleted)&&d.Quizzes.Any(q=>q.Status==QuizStatus.Published&&!q.IsDeleted));
-            var allAttempts = _quizAttemptsRepo.GetAll().Where(a => a.StudentId == query.StudentId && !a.IsDeleted && (a.Status == AttemptStatus.Submitted || a.Status == AttemptStatus.TimedOut));
-            var OrderdAttemptes = _quizAttemptsRepo.GetAll().Where(a => a.StudentId == query.StudentId && !a.IsDeleted).OrderByDescending(qa => qa.SubmittedAt ?? qa.StartTime);
+            var diplomas = _diplomaRepo.GetAll()
+                .Where(d => d.StudentDiplomaEnrollments
+                .Any(e => e.StudentId == query.StudentId&&!e.IsDeleted));
+
+            var allAttempts = _diplomaRepo.GetAll().SelectMany(d => d.Quizzes).SelectMany(q => q.QuizAttempts).Where(qa => qa.StudentId == query.StudentId && !qa.IsDeleted &&
+                (qa.Status == AttemptStatus.Submitted || qa.Status == AttemptStatus.TimedOut));
+
+            var OrderdAttemptes = _diplomaRepo.GetAll().SelectMany(d=>d.Quizzes)
+                .SelectMany(q=>q.QuizAttempts)
+                .Where(a => a.StudentId == query.StudentId && !a.IsDeleted)
+                .OrderByDescending(qa => qa.SubmittedAt ?? qa.StartTime)
+                .ThenBy(qa => qa.Id);
+
             var timequizeattemptes = allAttempts.Select(a => new
             {
                 a.QuizId,
                 a.StartTime,
                 a.SubmittedAt,
+                a.Deadline,
                 a.Quiz.DiplomaId
             });
-            var response = diplomas.Select(d => new StudentDashboardDto
+
+            var response = await diplomas.Select( d => new StudentDashboardDto
             {
                 DiplomaId = d.Id,
                 DiplomaTitle = d.Title,
-                TimeSpent = timequizeattemptes.Where(qa => qa.DiplomaId == d.Id).Sum(a => (a.SubmittedAt - a.StartTime).Value.TotalMinutes),
-                PassedProgress = ((d.Quizzes.Count(q => q.Status == QuizStatus.Published && !q.IsDeleted
+                TimeSpent = (timequizeattemptes.Where(a => a.SubmittedAt.HasValue&&a.DiplomaId==d.Id).Select(a => (long?)EF.Functions.DateDiffSecond(
+                    a.StartTime,
+                    a.SubmittedAt!.Value > a.Deadline
+                    ? a.Deadline : a.SubmittedAt.Value
+                    )).Sum() ?? 0L) /60d,
+                
+                PassedProgress = (d.Quizzes.Count(q => q.Status == QuizStatus.Published && !q.IsDeleted)) == 0 
+                ? 0 :
+                Math.Round(( d.Quizzes.Count(q => q.Status == QuizStatus.Published && !q.IsDeleted
                     && allAttempts.Any(a => a.Quiz.DiplomaId == d.Id && a.QuizId == q.Id && a.Passed == true)))
-                        * 100 /
+                        * 100m /
                         (d.Quizzes.Count(q => q.Status == QuizStatus.Published && !q.IsDeleted))
-                        ),
-                AttemptedProgress = ((d.Quizzes.Count(q => q.Status == QuizStatus.Published && !q.IsDeleted
+                        ,2),
+
+                AttemptedProgress = (d.Quizzes.Count(q => q.Status == QuizStatus.Published && !q.IsDeleted)) == 0
+                ? 0 :
+                Math.Round((d.Quizzes.Count(q => q.Status == QuizStatus.Published && !q.IsDeleted
                     && allAttempts.Any(a => a.Quiz.DiplomaId == d.Id && a.QuizId == q.Id)))
-                        * 100 /
+                        * 100m /
                         (d.Quizzes.Count(q => q.Status == QuizStatus.Published && !q.IsDeleted))
-                        ),
-                PassRate = allAttempts.Count(a => a.Quiz.DiplomaId == d.Id && !a.Quiz.IsDeleted) == 0
-                ? 0 : allAttempts.Count(a => a.Quiz.DiplomaId == d.Id && !a.Quiz.IsDeleted && a.Passed == true)
-                        * 100 /
-                        allAttempts.Count(a => a.Quiz.DiplomaId == d.Id && !a.Quiz.IsDeleted),
-                BestQuizScore = d.Quizzes.Where(q => !q.IsDeleted).Select(q => new QuizScoreDto
+                        ,2),
+
+                PassRate =  allAttempts.Count(a => a.Quiz.DiplomaId == d.Id && !a.Quiz.IsDeleted) == 0
+                ? 0 : Math.Round( allAttempts.Count(a => a.Quiz.DiplomaId == d.Id && !a.Quiz.IsDeleted && a.Passed == true)
+                        * 100m /
+                        allAttempts.Count(a => a.Quiz.DiplomaId == d.Id && !a.Quiz.IsDeleted),2),
+
+                BestQuizScore =  d.Quizzes.Where(q => !q.IsDeleted&&q.Status==QuizStatus.Published)
+                .Select(q => new QuizScoreDto
                 {
                     QuizId = q.Id,
                     QuizTitle = q.Title,
-                    BestQuizScore = allAttempts.Where(qa=>qa.QuizId==q.Id)
+                    BestQuizScore =  allAttempts.Where(qa=>qa.QuizId==q.Id)
                                  .Max(a => a.Score)
                 }).ToList(),
-                AverageAttemptScore = allAttempts.Where(a => a.Quiz.DiplomaId == d.Id).Average(a => a.Score) ?? 0m,
+
+                AverageAttemptScore = allAttempts.Average(a => a.Score) ?? 0m,
+
                 RecentAttemptes = OrderdAttemptes.Where(a => a.Quiz.DiplomaId == d.Id).Select(qa => new QuizAttemptDto
                 {
                     AttemptId = qa.Id,
                     QuizId = qa.QuizId,
-                    QuizTitle = qa.Quiz.Title,
+                    QuizTitle = qa.QuizTitleSnapshot,
                     Score = qa.Score,
                     Status = qa.Status,
                     Passed = qa.Passed,
                     StartTime = qa.StartTime,
                     SubmittedAt = qa.SubmittedAt ?? null
-                }).Take(2).ToList()
+                }).ToList()
 
-            }).ToList();
+            }).ToListAsync(cancellationToken);
             return RequestResponse<IEnumerable<StudentDashboardDto>>.Ok(response);
         }
     }
