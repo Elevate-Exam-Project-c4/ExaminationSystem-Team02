@@ -1,4 +1,4 @@
-﻿using exam_system.Common.Abstractions;
+using exam_system.Common.Abstractions;
 using exam_system.Common.Messaging;
 using exam_system.Domain.Entities.Identity;
 using exam_system.Features.Shared.RequestResponseResult;
@@ -23,7 +23,7 @@ public sealed class PersistVerificationOtpCommandHandler(
 
         var otpCode = new OtpCode()
         {
-            Email = request.Email,
+            Email = request.Email.Trim().ToUpperInvariant(),
             ExpiresAt = otpExpirationDate,
             CodeHash = otpHash
         };
