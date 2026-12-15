@@ -6,12 +6,14 @@ using exam_system.Features.Quizzes.AdminQuizReadiness.Services;
 using exam_system.Infrastructure.Caching;
 using exam_system.Infrastructure.Email;
 using exam_system.Infrastructure.Security;
+using exam_system.Infrastructure.AdminSeeding;
 using exam_system.Persistence;
 using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.CookiePolicy;
 using System.Reflection;
 using System.Threading.RateLimiting;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -36,6 +38,10 @@ builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBeh
 builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(TransactionBehavior<,>));
 builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(SaveChangesBehavior<,>));
 builder.Services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
+// Options validation runs from the root options provider, so this stateless validator
+// must not have the scoped lifetime used by assembly scanning by default.
+builder.Services.Replace(
+    ServiceDescriptor.Singleton<IValidator<AdminSeedingOptions>, AdminSeedingConfigurationValidator>());
 builder.Services.AddScoped<QuizReadinessSnapshotReader>();
 builder.Services.AddSingleton<QuizReadinessValidator>();
 

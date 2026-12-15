@@ -15,6 +15,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using exam_system.Infrastructure.AdminSeeding;
+using FluentValidation;
 
 namespace exam_system.Persistence;
 
@@ -102,6 +104,24 @@ public static class DependencyInjection
                 };
             });
 
+        services.AddOptions<AdminSeedingOptions>()
+            .BindConfiguration(AdminSeedingOptions.AdminSection)
+            .Validate<IValidator<AdminSeedingOptions>>((options, validator) =>
+            {
+                var result = validator.Validate(options);
+                if (!result.IsValid)
+                {
+                    var errors = result.Errors
+                        .Select(error => $"{error.PropertyName}: {error.ErrorMessage}");
+
+                    throw new OptionsValidationException(
+                        AdminSeedingOptions.AdminSection,
+                        typeof(AdminSeedingOptions),
+                        errors);
+                }
+
+                return true;
+            });
         
         return services;
     }
