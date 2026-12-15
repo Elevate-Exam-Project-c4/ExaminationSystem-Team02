@@ -7,6 +7,12 @@ namespace exam_system.Common.Extensions
     {
         public static async Task ApplyMigration(this WebApplication app)
         {
+            var seedDemoData = app.Environment.IsDevelopment()
+                && app.Configuration.GetValue<bool>("DemoData:Enabled");
+            var demoPassword = seedDemoData ? app.Configuration["DemoData:Password"] : null;
+            if (seedDemoData && string.IsNullOrWhiteSpace(demoPassword))
+                throw new InvalidOperationException("DemoData:Password is required when demo seeding is enabled.");
+
             using var scope = app.Services.CreateScope();
             // Resolving the seeder validates its injected admin options before database changes.
             var seeder = scope.ServiceProvider.GetRequiredService<AppDbContextSeed>();
@@ -71,6 +77,9 @@ namespace exam_system.Common.Extensions
 
             await dbContext.Database.MigrateAsync();
             await seeder.SeedAsync();
+
+            if (seedDemoData)
+                await seeder.SeedDemoDataAsync(demoPassword!);
         }
     }
 }

@@ -20,20 +20,28 @@ public class AppDbContextSeed(
     UserManager<ApplicationUser> userManager,
     IOptions<AdminSeedingOptions> adminSeedingOptions)
 {
-    private const string DemoPassword = "Student1234!";
     private readonly AdminSeedingOptions _adminOptions = adminSeedingOptions.Value;
 
     public async Task SeedAsync()
     {
         await SeedRolesAsync();
         await SeedAdminAsync();
+    }
 
-        // Treat the catalog as one seed set so startup remains safe on every run.
+    public async Task SeedDemoDataAsync(string demoPassword)
+    {
+        if (string.IsNullOrWhiteSpace(demoPassword))
+            throw new InvalidOperationException("DemoData:Password is required when demo seeding is enabled.");
+
+        // Keep the demo catalog, students and enrollments atomic.
+        await using var transaction = await dbContext.Database.BeginTransactionAsync();
+
+        // Seed only an empty catalog in an explicitly enabled development database.
         if (await dbContext.Diplomas.AnyAsync())
             return;
 
         var faker = new Faker("en");
-        var students = await SeedStudentsAsync(faker);
+        var students = await SeedStudentsAsync(faker, demoPassword);
         var diplomas = CreateDiplomas(faker);
         var quizzes = CreateQuizzes(diplomas, faker);
         var questions = CreateQuestions(faker);
@@ -52,6 +60,7 @@ public class AppDbContextSeed(
         });
         dbContext.DiplomaEnrollments.AddRange(enrollments);
         await dbContext.SaveChangesAsync();
+        await transaction.CommitAsync();
     }
 
     private async Task SeedAdminAsync()
@@ -86,7 +95,7 @@ public class AppDbContextSeed(
             EnsureSucceeded(await userManager.AddToRoleAsync(admin, UserTypes.Admin.ToString()));
     }
 
-    private async Task<List<ApplicationUser>> SeedStudentsAsync(Faker faker)
+    private async Task<List<ApplicationUser>> SeedStudentsAsync(Faker faker, string demoPassword)
     {
         var students = new List<ApplicationUser>();
         for (var index = 1; index <= 12; index++)
@@ -95,6 +104,11 @@ public class AppDbContextSeed(
             var existing = await userManager.FindByEmailAsync(email);
             if (existing is not null)
             {
+                if (existing.IsDeleted || existing.UserType != UserTypes.Student ||
+                    existing.Status != AccountStatus.Active || !existing.EmailConfirmed ||
+                    !await userManager.IsInRoleAsync(existing, UserTypes.Student.ToString()))
+                    throw new InvalidOperationException("A demo student email conflicts with an ineligible existing account.");
+
                 students.Add(existing);
                 continue;
             }
@@ -111,7 +125,7 @@ public class AppDbContextSeed(
                 CreatedAt = DateTime.UtcNow.AddDays(-faker.Random.Int(1, 365))
             };
 
-            var result = await userManager.CreateAsync(student, DemoPassword);
+            var result = await userManager.CreateAsync(student, demoPassword);
             EnsureSucceeded(result);
             EnsureSucceeded(await userManager.AddToRoleAsync(student, UserTypes.Student.ToString()));
             students.Add(student);
@@ -160,12 +174,13 @@ public class AppDbContextSeed(
         for (var index = 0; index < 18; index++)
         {
             var correctAnswer = faker.Hacker.Phrase();
+            var correctIndex = faker.Random.Int(0, 3);
             var options = Enumerable.Range(0, 4)
-                .Select(order => new Option { Text = order == 0 ? correctAnswer : faker.Hacker.Phrase() })
+                .Select(order => new Option
+                {
+                    Text = $"{order + 1}. {(order == correctIndex ? correctAnswer : faker.Hacker.Phrase())}"
+                })
                 .ToList();
-            var correctIndex = faker.Random.Int(0, options.Count - 1);
-            options[0].Text = faker.Hacker.Phrase();
-            options[correctIndex].Text = correctAnswer;
 
             var question = new Question
             {
