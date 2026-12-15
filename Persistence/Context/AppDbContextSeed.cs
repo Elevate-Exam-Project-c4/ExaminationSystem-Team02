@@ -7,21 +7,26 @@ using exam_system.Domain.Entities.Identity;
 using exam_system.Domain.Entities.Options;
 using exam_system.Domain.Entities.Questions;
 using exam_system.Domain.Entities.Quizzes;
+using exam_system.Infrastructure.AdminSeeding;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace exam_system.Persistence.Context;
 
 public class AppDbContextSeed(
     AppDbContext dbContext,
     RoleManager<ApplicationRole> roleManager,
-    UserManager<ApplicationUser> userManager)
+    UserManager<ApplicationUser> userManager,
+    IOptions<AdminSeedingOptions> adminSeedingOptions)
 {
     private const string DemoPassword = "Student1234!";
+    private readonly AdminSeedingOptions _adminOptions = adminSeedingOptions.Value;
 
     public async Task SeedAsync()
     {
         await SeedRolesAsync();
+        await SeedAdminAsync();
 
         // Treat the catalog as one seed set so startup remains safe on every run.
         if (await dbContext.Diplomas.AnyAsync())
@@ -47,6 +52,38 @@ public class AppDbContextSeed(
         });
         dbContext.DiplomaEnrollments.AddRange(enrollments);
         await dbContext.SaveChangesAsync();
+    }
+
+    private async Task SeedAdminAsync()
+    {
+        var email = _adminOptions.Email.Trim();
+        var admin = await userManager.FindByEmailAsync(email);
+
+        if (admin is null)
+        {
+            admin = new ApplicationUser
+            {
+                Id = Guid.CreateVersion7(),
+                FullName = _adminOptions.FullName,
+                Email = email,
+                UserName = email,
+                EmailConfirmed = true,
+                UserType = UserTypes.Admin,
+                Status = AccountStatus.Active,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            EnsureSucceeded(await userManager.CreateAsync(admin, _adminOptions.Password));
+        }
+        else if (admin.UserType != UserTypes.Admin)
+        {
+            throw new InvalidOperationException(
+                $"The configured admin email '{email}' belongs to a non-admin account. " +
+                "Use a different email or resolve the account explicitly.");
+        }
+
+        if (!await userManager.IsInRoleAsync(admin, UserTypes.Admin.ToString()))
+            EnsureSucceeded(await userManager.AddToRoleAsync(admin, UserTypes.Admin.ToString()));
     }
 
     private async Task<List<ApplicationUser>> SeedStudentsAsync(Faker faker)

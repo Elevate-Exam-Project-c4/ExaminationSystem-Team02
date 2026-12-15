@@ -8,6 +8,8 @@ namespace exam_system.Common.Extensions
         public static async Task ApplyMigration(this WebApplication app)
         {
             using var scope = app.Services.CreateScope();
+            // Resolving the seeder validates its injected admin options before database changes.
+            var seeder = scope.ServiceProvider.GetRequiredService<AppDbContextSeed>();
             var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
             // Never automatically replay the canonical chain over a database
@@ -68,7 +70,6 @@ namespace exam_system.Common.Extensions
             }
 
             await dbContext.Database.MigrateAsync();
-            var seeder = scope.ServiceProvider.GetRequiredService<AppDbContextSeed>();
             await seeder.SeedAsync();
         }
     }
